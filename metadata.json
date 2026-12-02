@@ -1,0 +1,6 @@
+{
+  "name": "HOR 1 Football",
+  "description": "ฟุตบอลประเพณีเชื่อมสัมพันธ์ พี่น้องชาวหอ 1 ม.อ.ปัตตานี ครั้งที่ 10 — ระบบรายงานผลสด ตารางคะแนน และโปรแกรมการแข่งขัน",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

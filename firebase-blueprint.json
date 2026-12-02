@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "Season": {
+      "title": "Season",
+      "description": "Competition season configuration and tournament lifecycle state",
+      "type": "object",
+      "properties": {
+        "seasonId": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "eventDate": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "timezone": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "activeTeamCount": { "type": "number" },
+        "physicalMatchCount": { "type": "number" },
+        "tournamentStatus": { "type": "string", "enum": ["UPCOMING", "IN_PROGRESS", "COMPLETED"] },
+        "matchDurationMinutes": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "completedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "version": { "type": "number" }
+      },
+      "required": ["seasonId", "eventName", "eventDate", "timezone", "activeTeamCount", "physicalMatchCount", "tournamentStatus", "updatedAt", "updatedBy", "version"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "Active participating alumni team (11 teams; team 38 excluded)",
+      "type": "object",
+      "properties": {
+        "code": { "type": "number" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "group": { "type": "string", "enum": ["A", "B"] },
+        "logoUrl": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["code", "name", "group", "logoUrl", "active", "updatedAt", "updatedBy"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "Official fixture or Group A bye record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 2, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "matchNumber": { "type": "number" },
+        "group": { "type": "string", "enum": ["A", "B"] },
+        "field": { "type": "number" },
+        "session": { "type": "string", "enum": ["MORNING", "AFTERNOON"] },
+        "type": { "type": "string", "enum": ["REGULAR", "EXTRA", "BYE"] },
+        "homeTeamCode": { "type": "number" },
+        "awayTeamCode": { "type": "number" },
+        "scheduledKickoff": { "type": "string", "maxLength": 40 },
+        "actualStartedAt": { "type": "string", "maxLength": 64 },
+        "finishedAt": { "type": "string", "maxLength": 64 },
+        "finalizedAt": { "type": "string", "maxLength": 64 },
+        "status": {
+          "type": "string",
+          "enum": ["WAITING_DRAW", "SCHEDULED", "LIVE", "HALFTIME", "PAUSED", "FINISHED", "POSTPONED", "BYE_CONFIRMED"]
+        },
+        "homeNormalGoals": { "type": "number" },
+        "awayNormalGoals": { "type": "number" },
+        "homeScore": { "type": "number" },
+        "awayScore": { "type": "number" },
+        "penaltyEligibleTeam": { "type": "number" },
+        "penaltyOutcome": {
+          "type": "string",
+          "enum": ["NOT_APPLICABLE", "PENDING", "SCORED", "MISSED", "WAIVED"]
+        },
+        "penaltyGoal": { "type": "number" },
+        "penaltyReason": { "type": "string", "maxLength": 200 },
+        "correctionReason": { "type": "string", "maxLength": 200 },
+        "finalized": { "type": "boolean" },
+        "version": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "matchNumber", "group", "field", "session", "type", "status", "homeNormalGoals", "awayNormalGoals", "penaltyOutcome", "penaltyGoal", "finalized", "version", "updatedAt", "updatedBy"]
+    },
+    "GroupADraw": {
+      "title": "GroupADraw",
+      "description": "Group A afternoon draw assignment (A vs C, B vs D, E = Bye)",
+      "type": "object",
+      "properties": {
+        "positionA": { "type": "number" },
+        "positionB": { "type": "number" },
+        "positionC": { "type": "number" },
+        "positionD": { "type": "number" },
+        "positionE": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED"] },
+        "byeConfirmed": { "type": "boolean" },
+        "confirmedAt": { "type": "string", "maxLength": 64 },
+        "confirmedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "version": { "type": "number" }
+      },
+      "required": ["status", "byeConfirmed", "updatedAt", "updatedBy", "version"]
+    },
+    "PublicSummary": {
+      "title": "PublicSummary",
+      "description": "Denormalized public summary document for fast real-time subscriptions",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["overview", "field1", "field2", "standings"] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "version": { "type": "number" }
+      },
+      "required": ["kind", "updatedAt", "updatedBy", "version"]
+    }
+  },
+  "firestore": {
+    "/seasons/{seasonId}": {
+      "schema": { "$ref": "#/entities/Season" },
+      "description": "Official season metadata and tournament completion status"
+    },
+    "/seasons/{seasonId}/teams/{teamCode}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Active tournament teams (11 teams; team 38 excluded)"
+    },
+    "/seasons/{seasonId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "27 physical matches + 1 A-BYE record"
+    },
+    "/seasons/{seasonId}/draws/{drawId}": {
+      "schema": { "$ref": "#/entities/GroupADraw" },
+      "description": "Group A afternoon draw assignment"
+    },
+    "/seasons/{seasonId}/publicData/{docId}": {
+      "schema": { "$ref": "#/entities/PublicSummary" },
+      "description": "Public real-time summary documents (overview, field1, field2, standings)"
+    }
+  }
+}

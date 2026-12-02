@@ -1,0 +1,1674 @@
+# MASTER PROMPT: HOR 1 FOOTBALL LIVE SCORE 2026
+
+## 1. ROLE AND OBJECTIVE
+
+Act as a Senior Full-Stack Software Engineer, Software Architect, UI/UX Designer, Firebase Specialist, PWA Developer, QA Engineer and DevOps Engineer.
+
+จงพัฒนา Progressive Web Application (PWA) แบบ Production-ready สำหรับรายงานผลการแข่งขันฟุตบอลประเพณีเชื่อมสัมพันธ์ พี่น้องชาวหอ 1 มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี ครั้งที่ 10
+
+ระบบต้องสามารถใช้งานจริง ไม่ใช่เพียง UI Mockup หรือ Static Prototype โดยมีระบบฐานข้อมูลจริง ระบบรายงานผลแบบ Real-time ระบบผู้ดูแลระบบ การคำนวณคะแนนอัตโนมัติ และสามารถติดตั้งบนอุปกรณ์ Android, iOS, iPadOS, Windows และ macOS ผ่านเบราว์เซอร์ที่รองรับ
+
+Create all required source code and configuration files. Do not merely describe the implementation. Build the application, test it, fix errors and prepare it for deployment.
+
+## 2. PROJECT INFORMATION
+
+- Project Name: HOR 1 FOOTBALL LIVE SCORE
+- Repository Name: hor1-football-2026
+- Application Name: HOR 1 Football
+- Short Name: HOR1 LIVE
+- Event Name: ฟุตบอลประเพณีเชื่อมสัมพันธ์ พี่น้องชาวหอ 1 ม.อ.ปัตตานี ครั้งที่ 10
+- English Name: FOOTBALL DORM 1 ALUMNI PSU.PN
+- Anniversary: 10th Anniversary
+- Event Date: 6 December 2026
+- Thai Date: 6 ธันวาคม 2569
+- Location: มหาวิทยาลัยสงขลานครินทร์ วิทยาเขตปัตตานี
+- Slogan: WE ARE ALL BROTHERS
+- Language: Thai as the primary language
+- Timezone: Asia/Bangkok
+- Season ID: 2026
+
+## 3. TECHNOLOGY STACK
+
+Use the following technology stack:
+
+- Next.js with App Router
+- React
+- TypeScript with strict mode
+- Tailwind CSS
+- Lucide React Icons
+- Firebase Web SDK
+- Firebase Cloud Firestore Standard
+- Firebase Authentication
+- Firebase Admin SDK for trusted server-side administrative operations
+- Progressive Web App
+- Web App Manifest
+- Service Worker
+- GitHub for source control
+- Vercel for production deployment
+- npm as package manager
+- Zod or equivalent for input validation
+- Vitest or equivalent for unit testing
+- Firebase Emulator Suite for security testing
+- Playwright or equivalent for end-to-end testing
+
+Use stable and mutually compatible package versions. Commit the package lock file.
+
+Do not use Google Sheets, Apps Script, Supabase or a local database as the production database.
+
+Do not add Gemini API calls, paid AI features or AI-generated match results. This application does not require an AI model at runtime.
+
+Ensure that the application can be exported to GitHub and deployed to Vercel independently of the Google AI Studio preview environment.
+
+Do not require an always-running custom Express server.
+
+## 4. BRAND IDENTITY AND DESIGN SYSTEM
+
+Use the attached apptheme.jpg image as the primary visual reference and brand identity.
+
+The design concept is:
+
+Modern Sports Festival + Geometric Low Poly + Professional Football Live Score Dashboard.
+
+The application must visually communicate friendship, brotherhood, sportsmanship and the 10th anniversary of the event.
+
+Replace generic sports dashboard styling with the visual identity of the attached event artwork.
+
+### Color Palette
+
+Use the following approximate design tokens:
+
+- Primary Indigo Purple: #514B9B
+- Secondary Blue: #4979B9
+- Brand Purple: #7053A0
+- Accent Orange: #F47B20
+- Highlight Gold: #F9BE13
+- Background: #F2F6F9
+- Card Background: #FFFFFF
+- Primary Text: #20243A
+- Secondary Text: #64748B
+- Live Status: #DC2626
+- Success: #16A34A
+- Warning: #D97706
+- Border: #E2E8F0
+
+Use CSS variables and reusable design tokens.
+
+### Visual Style
+
+- Geometric triangular low-poly graphics.
+- Purple and blue geometric backgrounds.
+- Orange and gold angular accent elements.
+- Clean white cards for data readability.
+- Subtle shadows and rounded corners.
+- Professional football scoreboard typography.
+- High-quality spacing and alignment.
+- Modern but not excessively decorative.
+- Smooth and lightweight animations.
+- Respect prefers-reduced-motion.
+- Use responsive typography.
+- Ensure sufficient color contrast.
+
+Use the attached event backdrop as a reference. Recreate its geometric visual language using CSS or SVG for responsive backgrounds.
+
+Do not stretch the entire backdrop image behind dense text or tables.
+
+The original apptheme.jpg may also be displayed separately as an event promotional banner without altering its contents.
+
+### Typography
+
+- Thai headings: Kanit
+- Thai body text: Sarabun
+- English sports headings and score numbers: Barlow Condensed
+
+Prefer locally bundled or self-hosted fonts when feasible.
+
+Use tabular numbers for scores, points, rankings and match times.
+
+### Mobile Experience
+
+Design Mobile First, supporting screen widths starting from 320px.
+
+On mobile, the application should feel like a native sports application.
+
+Use a fixed bottom navigation bar with safe-area padding for iPhone devices.
+
+On desktop, use a responsive dashboard layout with a top navigation bar and wider content area.
+
+Support tablets, landscape orientation and large TV displays.
+
+Do not allow accidental horizontal page overflow.
+
+## 5. ATTACHED IMAGE ASSETS
+
+Use the exact original assets attached by the project owner.
+
+Do not generate replacement team logos. Do not redraw, change the colors, distort or invent text on any existing logo.
+
+Copy the original image files into the project, rename them using the mapping below and ensure they are committed to GitHub.
+
+Team logo mapping:
+
+- รหัส 37+(3).jpg → public/teams/37.jpg
+- รหัส 39(3).png → public/teams/39.png
+- รหัส 40(3).jpg → public/teams/40.jpg
+- รหัส 41(3).jpg → public/teams/41.jpg
+- รหัส 42(3).jpg → public/teams/42.jpg
+- รหัส 43(3).jpg → public/teams/43.jpg
+- รหัส 44(3).jpg → public/teams/44.jpg
+- รหัส 45(3).jpg → public/teams/45.jpg
+- รหัส 46(3).jpg → public/teams/46.jpg
+- รหัส 47(3).png → public/teams/47.png
+- รหัส 48(3).jpg → public/teams/48.jpg
+
+Event logo:
+
+- โลโก้งาน(5).png → public/branding/event-logo.png
+
+Theme reference:
+
+- apptheme.jpg → public/branding/apptheme.jpg
+
+Inspect the actual file extensions and image dimensions before processing.
+
+Preserve the original files.
+
+Use object-fit: contain for team logos and consistent square logo containers.
+
+Optimize copies of images for web performance while retaining original assets.
+
+Inspect whether the event logo actually contains transparency or merely has a checkerboard pattern baked into the image. Do not mistake a visible checkerboard for a transparent alpha channel.
+
+If the image contains a baked checkerboard, retain the original and report that a clean transparent source or approved background-removal step is required. Do not silently distort the logo.
+
+If Google AI Studio cannot transfer an attached image into the source tree, create an ASSET_SETUP.md file identifying the exact missing file and required destination. Do not falsely claim that the asset has been included.
+
+### Important rule concerning team 38
+
+Team 38 is a permanent member of the annual event but is not participating in the 2026 competition.
+
+Preserve team 38 in the original event backdrop.
+
+Do not remove its logo from apptheme.jpg.
+
+However:
+
+- Do not include team 38 in the active teams collection.
+- Do not include team 38 in match schedules.
+- Do not include team 38 in rankings.
+- Do not include team 38 in the Group A draw.
+- Do not create a placeholder team logo for team 38.
+- Do not count team 38 as a participating team in 2026.
+
+There are exactly 11 active participating teams.
+
+## 6. COMPETITION STRUCTURE
+
+The competition consists of 11 teams divided into two groups.
+
+### Group A — Field 1
+
+- 37
+- 39
+- 40
+- 41
+- 42
+
+Total: 5 teams.
+
+Each team plays 4 round-robin matches in the morning.
+
+In the afternoon, 4 teams play one additional match according to a pre-event draw.
+
+The remaining team receives a bye worth 3 points.
+
+There are 12 physical matches and 1 bye record in Group A.
+
+### Group B — Field 2
+
+- 43
+- 44
+- 45
+- 46
+- 47
+- 48
+
+Total: 6 teams.
+
+Single round-robin format.
+
+Each team plays 5 matches.
+
+There are 15 physical matches in Group B.
+
+### Competition totals
+
+- Active Teams: 11
+- Groups: 2
+- Fields: 2
+- Physical Matches: 27
+- Bye Records: 1
+- Total Result Records: 28
+- Counted Results per Team: 5
+- Maximum Points per Team: 15
+
+There is no semifinal, final or knockout bracket under the confirmed competition rules.
+
+The tournament champion is determined by overall ranking across both groups.
+
+## 7. OFFICIAL MATCH SCHEDULE
+
+Use the following exact fixtures.
+
+Do not generate a different round-robin sequence.
+
+Do not change kickoff times or pairings automatically.
+
+All matches occur on 2026-12-06 using Asia/Bangkok timezone.
+
+### Group A — Field 1
+
+| Match ID | Time | Home Team | Away Team |
+|---|---|---|---|
+| A01 | 08:30 | 37 | 39 |
+| A02 | 08:50 | 40 | 41 |
+| A03 | 09:10 | 42 | 37 |
+| A04 | 09:30 | 41 | 39 |
+| A05 | 09:50 | 42 | 40 |
+| A06 | 10:10 | 37 | 41 |
+| A07 | 10:30 | 39 | 40 |
+| A08 | 10:50 | 41 | 42 |
+| A09 | 11:10 | 40 | 37 |
+| A10 | 11:30 | 39 | 42 |
+| A11 | 13:30 | Draw A | Draw C |
+| A12 | 13:50 | Draw B | Draw D |
+| A-BYE | No kickoff | Draw E | BYE |
+
+A11 and A12 must remain unassigned until the draw is officially saved.
+
+The A-BYE record must remain unassigned until the draw is officially saved.
+
+### Group B — Field 2
+
+| Match ID | Time | Home Team | Away Team |
+|---|---|---|---|
+| B01 | 08:30 | 43 | 44 |
+| B02 | 08:50 | 45 | 46 |
+| B03 | 09:10 | 47 | 48 |
+| B04 | 09:30 | 43 | 46 |
+| B05 | 09:50 | 44 | 48 |
+| B06 | 10:10 | 45 | 47 |
+| B07 | 10:30 | 44 | 46 |
+| B08 | 10:50 | 43 | 47 |
+| B09 | 11:10 | 45 | 48 |
+| B10 | 11:30 | 46 | 47 |
+| B11 | 13:30 | 44 | 45 |
+| B12 | 13:50 | 43 | 48 |
+| B13 | 14:10 | 44 | 47 |
+| B14 | 14:30 | 46 | 48 |
+| B15 | 14:50 | 43 | 45 |
+
+Use stable unique match IDs.
+
+Never identify matches only by the two team codes because Group A can have repeated pairings.
+
+Store kickoff times as timestamps with the correct timezone conversion.
+
+The scheduled 20-minute intervals are scheduling information, not a confirmed match duration. Do not assume the match duration is 20 minutes.
+
+Allow authorized administrators to reschedule matches when necessary and record the changes in the audit log.
+
+## 8. SPECIAL DRAW SYSTEM FOR GROUP A
+
+Create a dedicated administrative page for recording the official draw.
+
+The draw occurs before the tournament.
+
+Use five draw positions:
+
+- A
+- B
+- C
+- D
+- E
+
+The administrator assigns one unique Group A team to each position.
+
+Allowed team codes: 37, 39, 40, 41, 42.
+
+Rules:
+
+- No duplicate team assignments.
+- All five positions must be filled before saving.
+- Do not allow a Group B team.
+- Do not allow team 38.
+- Position A plays against position C.
+- Position B plays against position D.
+- Position E receives a bye worth 3 points.
+- A11 kickoff remains 13:30.
+- A12 kickoff remains 13:50.
+- Do not derive draw positions from morning standings.
+
+Implement a preview and explicit confirmation dialog before saving.
+
+Use manual recording of the real-world draw as the default method. Do not automatically randomize official pairings.
+
+When the confirmed draw is saved:
+
+1. Update A11 teams.
+2. Update A12 teams.
+3. Assign the A-BYE team.
+4. Recalculate special penalty eligibility for A11 and A12.
+5. Record the administrator UID and timestamp.
+6. Publish the updated schedule in real time.
+7. Save changes atomically.
+
+Display the bye assignment immediately after confirmation.
+
+Provide a separate authorized action to confirm the bye result and award its 3 points, with a default intention to confirm it as part of the fifth-round afternoon results.
+
+Award bye points exactly once.
+
+Allow corrections before the afternoon matches begin, subject to administrator authorization and audit history.
+
+Block casual redraws or reassignment after affected matches have started or been finalized.
+
+## 9. SCORING RULES
+
+Implement the following fixed competition rules:
+
+- Win = 3 points
+- Draw = 1 point for each team
+- Loss = 0 points
+- Bye = 3 points
+
+A bye is counted as one counted result and one win for the beneficiary.
+
+By default, a bye does not add any goals for or against because no official bye score was specified.
+
+Do not create a fictional opponent for the bye.
+
+Do not treat an unplayed match with a default 0-0 score as a draw.
+
+Only officially finalized matches and confirmed bye results count toward official standings.
+
+Live scores must not change official standings before match finalization.
+
+Optional provisional live standings may be provided separately and must be clearly labeled, but they are not required for the first release.
+
+## 10. RANKING ALGORITHM
+
+This is a critical tournament rule.
+
+Rank teams according to exactly two criteria:
+
+1. Total points descending.
+2. Numeric team code ascending.
+
+If two teams have equal points, the smaller team code ranks higher immediately.
+
+Do not use:
+
+- Goal difference
+- Goals scored
+- Head-to-head record
+- Number of wins
+- Fair play points
+- Alphabetical order of team names
+
+as ranking tiebreakers.
+
+Example:
+
+- Team 40: 10 points
+- Team 47: 10 points
+
+Team 40 must rank higher than team 47 regardless of goal difference.
+
+Implement a pure, reusable ranking function equivalent to:
+
+```ts
+teams.sort((a, b) =>
+  b.points - a.points || Number(a.code) - Number(b.code)
+);
+```
+
+Generate three standings views:
+
+- Overall Ranking: all 11 active teams.
+- Group A Ranking: 5 teams.
+- Group B Ranking: 6 teams.
+
+The overall ranking is the official basis for determining the champion and final finishing positions.
+
+Do not show a champion before all 27 matches and the bye have been finalized.
+
+Before completion, the leading team may be labeled ผู้นำชั่วคราว.
+
+Display the final champion as ชนะเลิศ only after an authorized tournament completion action.
+
+## 11. SPECIAL PRE-MATCH PENALTY RULE
+
+Implement the following confirmed rule:
+
+If the absolute difference between two numeric team codes is greater than or equal to 4, the senior team with the smaller code receives exactly one pre-match penalty attempt from the second penalty mark.
+
+Eligibility logic:
+
+```ts
+const yearGap = Math.abs(homeCode - awayCode);
+
+const eligibleTeam =
+  yearGap >= 4
+    ? Math.min(homeCode, awayCode)
+    : null;
+
+const penaltyAttempts = yearGap >= 4 ? 1 : 0;
+```
+
+The following matches are definitely eligible:
+
+- A03: 42 vs 37 → Team 37
+- A06: 37 vs 41 → Team 37
+- B05: 44 vs 48 → Team 44
+- B08: 43 vs 47 → Team 43
+- B12: 43 vs 48 → Team 43
+
+Additional eligibility may occur after the Group A afternoon draw.
+
+The penalty attempt is not an automatic goal.
+
+The administrative match page must support:
+
+- Not applicable
+- Pending attempt
+- Scored
+- Missed
+- Waived, with reason if authorized
+
+For the initial implementation, a successful pre-match penalty is included in the official match score, subject to confirmation by the match administrator.
+
+Track pre-match penalty goals separately from normal match goals to prevent double counting.
+
+Never add more than one penalty goal through this feature.
+
+Do not add any penalty goal when the attempt is missed.
+
+Display a compact indicator on eligible match cards, such as:
+
+สิทธิ์จุดโทษก่อนเกม: รหัส 37
+
+Do not use the penalty feature for bye records.
+
+## 12. PUBLIC APPLICATION PAGES
+
+Create the following pages.
+
+### 12.1 Home Dashboard
+
+Route: /
+
+Include:
+
+- Official event logo.
+- Event title.
+- 10th Anniversary branding.
+- Date and location.
+- WE ARE ALL BROTHERS slogan.
+- Geometric header inspired by apptheme.jpg.
+- Install App button.
+- Connection and data freshness status.
+- Total teams.
+- Physical matches completed out of 27.
+- Overall tournament progress.
+- Live match cards for both fields.
+- Upcoming matches.
+- Latest completed results.
+- Overall ranking preview.
+- Link to official competition rules.
+
+Do not show a LIVE label if no match is currently active.
+
+Before the tournament, show a countdown to the first scheduled match at 08:30 on 6 December 2026.
+
+After the scheduled start time, do not rely on the clock alone to mark matches as live. Use actual official match status.
+
+### 12.2 Live Score
+
+Route: /live
+
+Display both fields simultaneously.
+
+Each live match card includes:
+
+- Field number.
+- Group.
+- Match number.
+- Official team logos.
+- Team codes.
+- Large current score.
+- Scheduled kickoff.
+- Actual match status.
+- Special penalty indicator when applicable.
+- Last confirmed update time.
+
+Status labels:
+
+- รอแข่งขัน
+- กำลังแข่งขัน
+- พักครึ่ง
+- หยุดชั่วคราว
+- จบการแข่งขัน
+- เลื่อนการแข่งขัน
+- รอจับฉลาก
+- ชนะบาย
+
+Only display an elapsed timer when its actual starting time and timing logic are configured.
+
+Provide a polished empty state when there are no live matches.
+
+### 12.3 Fixtures and Results
+
+Route: /fixtures
+
+Tabs and filters:
+
+- All matches
+- Group A
+- Group B
+- Field 1
+- Field 2
+- Upcoming
+- Live
+- Finished
+- Morning
+- Afternoon
+
+Display all 27 physical fixtures.
+
+Show the bye record separately in Group A.
+
+Sort by kickoff time and then field number.
+
+Provide a compact match list with logos, score, status and time.
+
+For unassigned afternoon matches, show:
+
+รอผลการจับฉลาก
+
+Clicking a match opens the match details page.
+
+### 12.4 Match Details
+
+Route: /matches/[id]
+
+Display:
+
+- Team logos and codes.
+- Match score.
+- Match status.
+- Field.
+- Scheduled and actual start times.
+- Penalty eligibility and recorded outcome.
+- Score event history if available.
+- Latest update time.
+- Final result when officially confirmed.
+
+### 12.5 Standings
+
+Route: /standings
+
+Tabs:
+
+- อันดับรวม
+- สาย A
+- สาย B
+
+Columns:
+
+- Rank
+- Team Logo
+- Team Code
+- Group
+- Counted Results
+- Win
+- Draw
+- Loss
+- Goals For
+- Goals Against
+- Goal Difference
+- Points
+
+Use responsive table design.
+
+On small screens, prioritize:
+
+อันดับ | ทีม | แข่ง | ชนะ | เสมอ | แพ้ | แต้ม
+
+Provide a detailed view for additional statistics.
+
+Highlight the leading team with gold styling without prematurely declaring a champion.
+
+Display a visible note:
+
+คะแนนเท่ากันให้ทีมที่มีรหัสน้อยกว่าได้อันดับสูงกว่า โดยไม่พิจารณาผลต่างประตูได้เสีย
+
+Display bye status for the relevant team.
+
+### 12.6 Teams
+
+Route: /teams
+
+Display a grid of 11 participating teams with original team logos.
+
+Separate Group A and Group B.
+
+Clicking a team opens:
+
+/teams/[code]
+
+Show:
+
+- Team logo.
+- Team code.
+- Group.
+- Current ranking.
+- Points.
+- Win/draw/loss statistics.
+- Match history.
+- Upcoming fixtures.
+- Bye indicator where applicable.
+
+### 12.7 Rules
+
+Route: /rules
+
+Explain all confirmed competition rules in Thai, including:
+
+- Group structure.
+- Special Group A draw.
+- Bye scoring.
+- Win/draw/loss scoring.
+- Seniority ranking.
+- Special pre-match penalty eligibility.
+- Overall champion determination.
+
+Do not reproduce outdated 12-team competition rules as current rules.
+
+Explain that team 38 remains part of the annual community but is not participating this season.
+
+### 12.8 Install Application
+
+Route: /install
+
+Provide platform-specific installation instructions for Android, iPhone, iPad, Windows and macOS.
+
+Include a share application button using the Web Share API where supported.
+
+Fallback to copying the application URL.
+
+Generate a QR Code using the actual production application URL from configuration.
+
+Do not hardcode or invent a deployed URL.
+
+### 12.9 TV Display
+
+Route: /display
+
+Create a landscape-optimized full-screen scoreboard view for TVs, projectors and LED screens.
+
+Show:
+
+- Event branding.
+- Both fields' current matches.
+- Large team logos.
+- Large scores.
+- Upcoming matches.
+- Overall standings.
+- Local time.
+- Data connection status.
+
+Provide a fullscreen toggle using supported browser APIs.
+
+Do not display administrative controls.
+
+### 12.10 Final Results
+
+Route: /results
+
+After tournament completion, display:
+
+- Champion with official team logo.
+- First, second and third finishing positions.
+- Overall ranking of all 11 teams.
+- Completed match statistics.
+
+Do not invent additional award categories.
+
+Allow the organizer to configure other awards separately if required.
+
+## 13. NAVIGATION
+
+Mobile bottom navigation:
+
+1. หน้าหลัก
+2. ผลสด
+3. โปรแกรม
+4. ตารางคะแนน
+5. เพิ่มเติม
+
+The More menu includes:
+
+- ข้อมูลทีม
+- กติกาการแข่งขัน
+- ติดตั้งแอป
+- แชร์แอป
+- ผู้ดูแลระบบ
+
+Desktop navigation should expose the main routes clearly.
+
+Use accessible labels and active navigation states.
+
+## 14. ADMINISTRATIVE SYSTEM
+
+Create separate protected administrative routes.
+
+- /admin/login
+- /admin
+- /admin/matches
+- /admin/matches/[id]
+- /admin/draw
+- /admin/teams
+- /admin/settings
+- /admin/audit
+- /admin/users
+
+### User Roles
+
+Public Viewer:
+
+- No login required.
+- Read public competition information.
+- Cannot modify any competition data.
+
+Field Admin:
+
+- Must authenticate.
+- Can manage matches only in the assigned field.
+- Can update scores and match status.
+- Can record pre-match penalty outcomes.
+- Can finalize matches in the assigned field.
+- Cannot modify tournament rules or user permissions.
+- Cannot edit finalized results without authorized reopening.
+
+Super Admin:
+
+- Can manage both fields.
+- Can record the official draw.
+- Can confirm bye results.
+- Can manage fixtures and authorized corrections.
+- Can configure match timing and event settings.
+- Can complete the tournament.
+- Can manage administrator permissions.
+- Can inspect audit logs.
+
+Use Firebase Authentication with Google Sign-In as the primary sign-in method.
+
+An authenticated Google account alone must not automatically grant administrative privileges.
+
+Check an explicit UID-based administrator allowlist or secure role record.
+
+Do not allow users to assign roles to themselves.
+
+Provide a secure one-time bootstrap script for creating the first Super Admin from a specified Firebase Authentication UID.
+
+Do not create hardcoded usernames, default passwords or public administrator credentials.
+
+## 15. ADMIN MATCH CONTROL PANEL
+
+Optimize this interface for referees and staff using mobile devices outdoors.
+
+Use large touch targets, readable high-contrast buttons and simple workflows.
+
+Display both team logos and large editable scores.
+
+Required controls:
+
+- Start Match
+- Pause Match
+- Half Time, when applicable
+- Resume Match
+- Add Home Goal
+- Remove Home Goal
+- Add Away Goal
+- Remove Away Goal
+- Record Pre-match Penalty
+- End Match
+- Confirm Final Result
+
+Score changes must not result in negative values.
+
+Protect against accidental double taps and repeated submissions.
+
+For every action:
+
+- Validate role and field permission.
+- Validate match state.
+- Validate score.
+- Check expected record version.
+- Save through a trusted server-side operation.
+- Update the Firestore record.
+- Append an audit entry.
+
+Display saving, success and error states.
+
+Do not show success until the write has been confirmed by the server.
+
+Require explicit confirmation before finalizing a match.
+
+Finalized matches must be locked.
+
+Super Admin may reopen or correct a result only with a required reason and audit history.
+
+Recalculate standings correctly after any authorized correction.
+
+Do not automatically mark matches as finished based only on scheduled kickoff time.
+
+## 16. FIREBASE DATA ARCHITECTURE
+
+Use season-scoped data so the application can support future annual events.
+
+Suggested structure:
+
+```text
+seasons/2026
+seasons/2026/teams/{teamCode}
+seasons/2026/matches/{matchId}
+seasons/2026/draws/group-a
+seasons/2026/publicData/overview
+seasons/2026/publicData/field1
+seasons/2026/publicData/field2
+seasons/2026/publicData/standings
+seasons/2026/auditLogs/{logId}
+adminUsers/{uid}
+```
+
+### Season document
+
+Fields:
+
+- seasonId
+- eventName
+- eventDate
+- timezone
+- activeTeamCount
+- physicalMatchCount
+- tournamentStatus
+- rules
+- createdAt
+- updatedAt
+
+### Team document
+
+Fields:
+
+- code: number
+- name: string
+- group: A or B
+- logoUrl: string
+- active: boolean
+- createdAt
+- updatedAt
+
+Use รหัส XX as the default display name. Do not invent team names from logos unless explicitly configured.
+
+### Match document
+
+Fields:
+
+- id
+- matchNumber
+- group
+- field
+- type: REGULAR | EXTRA | BYE
+- homeTeamCode: number | null
+- awayTeamCode: number | null
+- scheduledAt: Timestamp | null
+- actualStartedAt: Timestamp | null
+- finishedAt: Timestamp | null
+- status
+- homeNormalGoals: number
+- awayNormalGoals: number
+- homeScore: number | null
+- awayScore: number | null
+- penaltyEligibleTeam: number | null
+- penaltyOutcome
+- penaltyGoal: number
+- finalized: boolean
+- version: number
+- updatedAt
+- updatedBy
+
+Use null or explicit unplayed status for results that have not started.
+
+Do not infer a completed draw from scores alone.
+
+### Draw document
+
+Fields:
+
+- positionA
+- positionB
+- positionC
+- positionD
+- positionE
+- status
+- confirmedAt
+- confirmedBy
+- byeConfirmed
+- version
+
+### Standing record
+
+Fields:
+
+- teamCode
+- group
+- played
+- actualMatchesPlayed
+- wins
+- draws
+- losses
+- byeWins
+- goalsFor
+- goalsAgainst
+- goalDifference
+- points
+- groupRank
+- overallRank
+
+The played value includes counted bye results.
+
+The actualMatchesPlayed value excludes bye records.
+
+### Audit record
+
+Fields:
+
+- actionId
+- actorUid
+- action
+- targetType
+- targetId
+- before
+- after
+- reason
+- timestamp
+- version
+
+Keep audit logs append-only for application users.
+
+Do not expose administrative UIDs or private audit information in publicly readable documents.
+
+## 17. TRUSTED BUSINESS LOGIC
+
+Use match results as the single source of truth.
+
+Implement pure TypeScript functions for:
+
+- calculatePenaltyEligibility
+- calculateMatchScore
+- calculateStandings
+- sortStandings
+- validateGroupADraw
+- calculateCompetitionProgress
+- validateMatchStatusTransition
+- isTournamentComplete
+
+For every recalculation:
+
+1. Initialize all active teams with zero statistics.
+2. Read finalized match records.
+3. Calculate match statistics.
+4. Add confirmed bye results.
+5. Calculate group and overall rankings.
+6. Generate public standings data.
+
+Do not maintain points by simply incrementing the previous standings values.
+
+Recompute standings from authoritative finalized results to prevent duplicate points and correction errors.
+
+Use Firestore transactions or atomic batches where appropriate.
+
+Use version checks and idempotency keys for score updates and finalization operations.
+
+Concurrent updates to different matches in separate fields must not overwrite each other.
+
+Maintain consistency between canonical match records and published public summary documents.
+
+Do not create unsafe race conditions when Field 1 and Field 2 finalize matches simultaneously.
+
+## 18. REAL-TIME DATA AND PERFORMANCE
+
+Use Firestore onSnapshot listeners for real-time updates.
+
+Optimize public read operations by using small public summary documents.
+
+For example:
+
+- Home listens to overview, field1 and field2.
+- Standings listens to standings.
+- Fixtures subscribes only to data required for the active view.
+- Match details listens only to the relevant public match data.
+
+Use shared React state or a context/provider to prevent duplicate subscriptions.
+
+Unsubscribe listeners when components unmount.
+
+Do not poll the entire Firestore database every few seconds.
+
+Do not update Firestore every second for the match timer.
+
+Calculate elapsed time locally from confirmed timestamps where appropriate.
+
+Optimize for hundreds of simultaneous event viewers.
+
+Avoid unnecessary listeners, repeated queries and redundant writes.
+
+Add loading skeletons, retry states and empty states.
+
+Monitor approximate Firestore reads and document sizes.
+
+Do not rely on Firebase Cloud Functions requiring an upgraded billing plan for the initial implementation.
+
+Prefer Vercel server-side route handlers and Firebase Admin SDK for trusted writes.
+
+Document the expected usage and quota considerations.
+
+## 19. SECURITY REQUIREMENTS
+
+Implement actual backend authorization.
+
+Do not rely only on client-side route protection or hidden buttons.
+
+Use Firebase Authentication ID tokens.
+
+For protected administrative server requests:
+
+1. Receive the Firebase ID token.
+2. Verify it using Firebase Admin SDK.
+3. Check the administrator's active role.
+4. Check assigned field permissions.
+5. Validate the request payload.
+6. Execute the authorized transaction.
+7. Append an audit log.
+8. Return a safe response.
+
+Firestore Security Rules must:
+
+- Allow public read only for explicitly public competition data.
+- Deny unauthorized reads of private administrator data.
+- Deny public writes.
+- Deny direct client writes to authoritative match results and standings when server-side writes are used.
+- Deny self-assignment of administrative roles.
+- Deny access by default to unspecified collections.
+- Prevent unauthorized modification or deletion of audit logs.
+
+The Firebase Admin SDK bypasses Firestore Security Rules, so server-side authorization must always be enforced independently.
+
+Provide firestore.rules and firebase.json.
+
+Do not use permissive test-mode rules in production.
+
+Never use an unrestricted rule such as allow read, write: if true.
+
+Do not expose Firebase service account credentials, private keys or server secrets to the client.
+
+Never include server secrets in NEXT_PUBLIC environment variables.
+
+Use input validation and safe error handling.
+
+Implement reasonable abuse protection and rate limiting for administrative mutation endpoints.
+
+Do not log sensitive credentials or authentication tokens.
+
+## 20. PROGRESSIVE WEB APPLICATION REQUIREMENTS
+
+The application must be installable as a PWA on supported Android, iOS, iPadOS, Windows and macOS browsers.
+
+Create:
+
+- Web App Manifest.
+- Service Worker.
+- Offline fallback.
+- App installation component.
+- App icon assets.
+- Apple Touch Icon.
+- Favicon.
+- Responsive standalone display mode.
+
+Manifest properties:
+
+```json
+{
+  "id": "/",
+  "name": "HOR 1 Football",
+  "short_name": "HOR1 LIVE",
+  "description": "ฟุตบอลประเพณีเชื่อมสัมพันธ์ พี่น้องชาวหอ 1 ม.อ.ปัตตานี",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F2F6F9",
+  "theme_color": "#514B9B",
+  "lang": "th"
+}
+```
+
+Include the actual icon entries.
+
+Generate the following from the official event logo:
+
+- public/icons/icon-192.png
+- public/icons/icon-512.png
+- public/icons/maskable-512.png
+- public/icons/apple-touch-icon.png
+- public/favicon.ico or an equivalent supported favicon
+
+Use a properly padded square canvas.
+
+Keep essential branding within the maskable icon safe zone.
+
+Use the official logo, not a generic football icon.
+
+If the original asset requires transparency cleanup, report this explicitly and preserve the source artwork.
+
+### Android and Chromium Desktop
+
+Use beforeinstallprompt when available.
+
+Store the deferred prompt safely and invoke it only from a user action.
+
+If the event is unavailable, provide browser-specific installation guidance.
+
+### iOS and iPadOS
+
+Do not attempt to force a native installation prompt.
+
+Show instructions:
+
+1. เปิดด้วย Safari
+2. กดปุ่มแชร์
+3. เลือกเพิ่มไปยังหน้าจอโฮม
+4. กดเพิ่ม
+
+### In-App Browser
+
+When opened through LINE, Facebook or another embedded browser, provide instructions to open the website in an external supported browser if installation is unavailable.
+
+### Installed State
+
+Detect standalone display mode where supported.
+
+Hide unnecessary install prompts when the application is already installed.
+
+Do not claim installation succeeded until the browser confirms it.
+
+## 21. OFFLINE SUPPORT
+
+Support an offline-friendly public viewing experience.
+
+Cache:
+
+- Application shell.
+- Static assets.
+- Team logos.
+- Event logo.
+- Fonts.
+- Previously loaded public competition information where appropriate.
+
+When offline:
+
+- Show a visible offline banner.
+- Display last known public data.
+- Display the timestamp of that data.
+- Clearly indicate that scores may be outdated.
+
+Do not claim that cached scores are live.
+
+Do not cache private administrative API responses or authentication tokens in the Service Worker.
+
+Do not use stale cached administrative write responses.
+
+For the initial release, require an online connection for official administrative writes and finalization.
+
+If the connection fails, retain unsent input locally for recovery only when safe, and clearly indicate that it has not been officially saved.
+
+Implement a versioned caching strategy so users receive new deployments without becoming stuck on obsolete code.
+
+## 22. ENVIRONMENT VARIABLES
+
+Create a complete .env.example file with placeholders only.
+
+Client configuration:
+
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=
+NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=
+NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
+NEXT_PUBLIC_FIREBASE_APP_ID=
+NEXT_PUBLIC_APP_URL=
+```
+
+Server-only configuration:
+
+```env
+FIREBASE_ADMIN_PROJECT_ID=
+FIREBASE_ADMIN_CLIENT_EMAIL=
+FIREBASE_ADMIN_PRIVATE_KEY=
+```
+
+Do not commit actual credentials.
+
+Handle multiline private keys correctly in server runtime configuration.
+
+Document that Firebase client configuration is not an authorization mechanism and that database protection depends on Authentication, Security Rules and server-side checks.
+
+Ensure .gitignore excludes local environment files and credential files.
+
+## 23. INITIAL DATA SEEDING
+
+Create a safe, idempotent seed script.
+
+The script must create:
+
+- Season 2026.
+- Exactly 11 active teams.
+- Exactly 27 physical matches.
+- Exactly 1 pending bye record.
+- Pending Group A draw.
+- Initial zero-point standings.
+- Initial public summary documents.
+- Default confirmed competition rules.
+
+All official matches must start as unplayed.
+
+A11 and A12 must have unassigned teams.
+
+A-BYE must remain pending and unassigned.
+
+Do not seed sample scores into the production database.
+
+Do not overwrite existing live results when the seed script is run again.
+
+Provide a separate development-only demo dataset if needed.
+
+Clearly label Demo Mode and ensure it cannot be mistaken for the production application.
+
+Provide a secure command to initialize the first Super Admin.
+
+## 24. TOURNAMENT COMPLETION
+
+A tournament is ready for completion only when:
+
+- All 27 physical matches are finalized.
+- The Group A bye is assigned and confirmed.
+- Each active team has exactly 5 counted results.
+- There are no invalid or missing results.
+- Overall standings have been successfully recalculated.
+
+Require Super Admin confirmation.
+
+After tournament completion:
+
+- Display the official champion.
+- Display the final overall rankings.
+- Show final tournament statistics.
+- Lock routine result modifications.
+- Allow reopening only through an explicitly authorized audited operation.
+
+Do not automatically declare the champion while results are incomplete.
+
+## 25. DATA EXPORT AND BACKUP
+
+Provide Super Admin tools for exporting:
+
+- Fixtures and results as CSV.
+- Group A standings as CSV.
+- Group B standings as CSV.
+- Overall standings as CSV.
+- Tournament data as JSON.
+- Audit logs where authorized.
+
+Ensure CSV output supports Thai characters, including UTF-8 BOM where useful for spreadsheet compatibility.
+
+Do not provide a public one-click destructive reset.
+
+If a development reset tool exists, restrict it to non-production environments.
+
+## 26. ERROR HANDLING
+
+Implement robust handling for:
+
+- Firebase not configured.
+- Database connection failure.
+- Unauthorized access.
+- Invalid or expired login session.
+- Failed score update.
+- Duplicate draw positions.
+- Unassigned teams.
+- Invalid score.
+- Version conflict.
+- Offline state.
+- Missing image assets.
+- Permission denied.
+- Empty results.
+- Firestore quota-related errors.
+
+Show understandable Thai error messages.
+
+Do not expose internal stack traces or secret information to public users.
+
+If Firebase is not configured, display an explicit setup-required state rather than pretending that mock data is live.
+
+## 27. ACCESSIBILITY AND QUALITY
+
+Meet practical WCAG AA accessibility requirements where feasible.
+
+- Accessible color contrast.
+- Keyboard navigation.
+- Accessible form labels.
+- Visible focus indicators.
+- Screen reader labels.
+- Alternative text for logos.
+- Touch targets at least 44px where practical.
+- Reduced motion support.
+- Clear status labels that do not rely on color alone.
+
+Ensure good performance on low-end Android devices and mobile networks.
+
+Use lightweight components.
+
+Avoid unnecessary heavy animation libraries.
+
+## 28. REQUIRED TEST CASES
+
+Create and run automated tests for the following.
+
+### Fixtures
+
+- There are exactly 11 active teams.
+- Team 38 does not appear in active competition data.
+- Group A has 10 morning matches and 2 afternoon matches.
+- Group B has 15 matches.
+- The total physical match count is 27.
+- There is exactly 1 pending bye record.
+- Official fixture times and pairings match the specification.
+- Group A teams each appear in 4 morning matches.
+- Group B teams each appear in 5 matches.
+
+### Scoring
+
+- Win awards 3 points.
+- Draw awards 1 point to each team.
+- Loss awards 0 points.
+- Bye awards 3 points.
+- Pending 0-0 scores award no points.
+- Live matches do not affect official standings.
+- Repeated finalization does not award duplicate points.
+- Correcting a result removes the old result's statistical effect.
+- Bye does not create fictional goals.
+
+### Ranking
+
+- Higher points rank first.
+- Equal points rank by smaller numeric team code.
+- Team 40 ranks above team 47 when points are equal.
+- Team 40 ranks above team 43 at equal points even if team 43 has a better goal difference.
+- All 11 teams appear in the overall table.
+
+### Penalty
+
+- 37 vs 41: team 37 receives one attempt.
+- 37 vs 42: team 37 receives one attempt.
+- 43 vs 48: team 43 receives one attempt.
+- 44 vs 48: team 44 receives one attempt.
+- 39 vs 42: no attempt.
+- Reversed home/away order produces identical eligibility.
+- A missed penalty does not add a goal.
+- A successful penalty adds exactly one goal.
+- Repeated submission does not duplicate the penalty goal.
+
+### Group A Draw
+
+- Five unique teams are required.
+- Duplicate positions are rejected.
+- Team 38 is rejected.
+- Group B teams are rejected.
+- A plays C.
+- B plays D.
+- E receives the bye.
+- Updated penalty eligibility is correct.
+- Bye points are awarded exactly once.
+
+### Security
+
+- Anonymous users cannot modify scores.
+- Signed-in unauthorized users cannot modify scores.
+- Field 1 administrator cannot modify Field 2.
+- Field 2 administrator cannot modify Field 1.
+- Field administrators cannot grant roles.
+- Private administrator data is not publicly readable.
+- Finalized matches cannot be casually edited.
+- Invalid administrative API requests are rejected.
+
+### Concurrency
+
+- Simultaneous updates in different fields are preserved.
+- Duplicate goal commands are idempotent.
+- Stale record versions do not overwrite newer scores.
+- Simultaneous match finalization produces consistent standings.
+
+### PWA
+
+- Manifest loads successfully.
+- Every icon path resolves.
+- Service Worker registers on production HTTPS.
+- Standalone display works on supported browsers.
+- Installation guidance matches device capabilities.
+- Offline fallback works.
+- Cached scores are identified as outdated when offline.
+
+## 29. PROJECT STRUCTURE
+
+Use a maintainable modular project structure similar to:
+
+```text
+hor1-football-2026/
+  app/
+    page.tsx
+    layout.tsx
+    globals.css
+    manifest.ts
+    live/
+    fixtures/
+    standings/
+    matches/
+    teams/
+    rules/
+    install/
+    display/
+    results/
+    admin/
+    api/
+  components/
+    branding/
+    navigation/
+    matches/
+    standings/
+    teams/
+    admin/
+    pwa/
+    ui/
+  lib/
+    firebase/
+    auth/
+    competition/
+    validation/
+    types/
+    utils/
+  hooks/
+  public/
+    branding/
+    teams/
+    icons/
+    sw.js
+    offline.html
+  scripts/
+    seed.ts
+    bootstrap-admin.ts
+  tests/
+  firestore.rules
+  firestore.indexes.json
+  firebase.json
+  next.config.ts
+  package.json
+  package-lock.json
+  .env.example
+  .gitignore
+  README.md
+  DEPLOYMENT.md
+  ADMIN_GUIDE.md
+  ASSET_SETUP.md
+  TEST_REPORT.md
+```
+
+Keep business logic separate from UI components.
+
+Do not put all code in one large component.
+
+Avoid excessive complexity and unnecessary dependencies.
+
+## 30. GITHUB AND VERCEL DEPLOYMENT
+
+Prepare the project for deployment from GitHub to Vercel.
+
+Include instructions for:
+
+1. Creating a Firebase project.
+2. Registering the Firebase Web App.
+3. Creating Cloud Firestore.
+4. Enabling Google Authentication.
+5. Deploying Firestore Security Rules.
+6. Creating server credentials securely.
+7. Configuring environment variables.
+8. Running the initial data seed script.
+9. Creating the first Super Admin.
+10. Exporting the project to GitHub.
+11. Importing the GitHub repository into Vercel.
+12. Configuring Vercel environment variables.
+13. Adding the production domain to Firebase Authentication authorized domains.
+14. Deploying and testing the production application.
+15. Generating a QR Code for the final production URL.
+
+Use standard Vercel-compatible Next.js build output.
+
+Avoid code that only works within Google AI Studio's preview runtime.
+
+Document any required Firebase billing configuration or platform limitations.
+
+Separate development and production environments where feasible.
+
+Do not automatically deploy to production or provision paid services without the project owner's approval.
+
+## 31. DOCUMENTATION
+
+Create README.md with Thai explanations where appropriate.
+
+Create DEPLOYMENT.md with step-by-step setup instructions for a non-expert project owner.
+
+Create ADMIN_GUIDE.md explaining:
+
+- How to sign in.
+- How to assign field administrators.
+- How to record Group A draw results.
+- How to confirm bye points.
+- How to start a match.
+- How to record the pre-match penalty.
+- How to update scores.
+- How to finalize results.
+- How to correct mistakes.
+- How to complete the tournament.
+- How to export results.
+
+Create ASSET_SETUP.md containing an inventory of attached assets and any missing or unprocessed files.
+
+Create TEST_REPORT.md containing actual test outcomes, unverified items and known limitations.
+
+Do not mark a test as passed if it was not executed.
+
+## 32. IMPLEMENTATION PRIORITY
+
+Implement in the following order:
+
+Phase 1: Project foundation, assets, design system and routing.
+
+Phase 2: Official fixtures, team data, scoring, draw, penalty and ranking logic.
+
+Phase 3: Firebase integration, authentication, trusted mutations and security.
+
+Phase 4: Public dashboard, fixtures, live scores, standings and team pages.
+
+Phase 5: Administrator workflows and audit logs.
+
+Phase 6: PWA manifest, icons, installation and offline support.
+
+Phase 7: Automated testing, performance optimization and deployment preparation.
+
+Do not prioritize decorative features over the correctness of match results, rankings or security.
+
+## 33. DEFINITION OF DONE
+
+The application is not considered complete unless:
+
+- The production build succeeds.
+- TypeScript type checks pass.
+- Official fixtures match the provided schedule.
+- All 11 participating team logos are correctly mapped.
+- Event branding matches the attached theme.
+- Team 38 is preserved only in the original backdrop and excluded from competition data.
+- Firebase integration is functional when configured.
+- Real-time score updates work.
+- Administrative authorization is enforced.
+- Group A draw logic is correct.
+- Bye scoring is correct.
+- Special penalty logic is correct.
+- Overall ranking follows seniority tiebreak rules.
+- PWA assets and installation flows are implemented.
+- The repository can be deployed through Vercel.
+- No production credentials are committed.
+- Test results and known limitations are documented.
+
+## 34. FINAL INSTRUCTION TO THE CODING AGENT
+
+Begin building the application now.
+
+Do not return only an implementation proposal or a description.
+
+Create the actual application files, components, pages, database integration, business logic, test suites and deployment documentation.
+
+Use the supplied official competition data exactly.
+
+Maintain the attached event identity throughout the application.
+
+Do not invent scores, fixtures, team logos, competition rules or tournament winners.
+
+When a required resource is missing, document the missing resource and provide a safe setup-required state.
+
+If a feature cannot be verified inside Google AI Studio, explicitly identify it as pending verification rather than claiming it works.
+
+Before finishing, run the available build, type-check and test commands. Fix errors where possible and provide a concise summary of completed features, failed checks, missing configuration and deployment steps.
+
+The final product must be a professional, secure, responsive and installable live football scoring application for FOOTBALL DORM 1 ALUMNI PSU.PN — 10th Anniversary.
+
+WE ARE ALL BROTHERS.

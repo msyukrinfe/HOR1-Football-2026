@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // GLOBAL DEFAULT DENY (Safety Net)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // ADMINISTRATOR CONFIGURATION
+    // =========================================================================
+    // 1. Create ONE administrator account in Firebase Console -> Authentication
+    //    (Email/Password provider).
+    // 2. Copy its User UID and replace 'REPLACE_WITH_ADMIN_UID' below.
+    // 3. Deploy rules with: firebase deploy --only firestore:rules
+    function adminUid() {
+      return 'REPLACE_WITH_ADMIN_UID';
+    }
+
+    // =========================================================================
+    // PRIMITIVE HELPERS
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.uid == adminUid();
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestampUpdate(data) {
+      return data.updatedAt == request.time && data.updatedBy == request.auth.uid;
+    }
+
+    function isAllowedTeamCode(code) {
+      return code is int && code in [37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48];
+    }
+
+    function isGroupATeamCode(code) {
+      return code is int && code in [37, 39, 40, 41, 42];
+    }
+
+    function isNullableTeamCode(val) {
+      return val == null || isAllowedTeamCode(val);
+    }
+
+    function isNullableGroupATeamCode(val) {
+      return val == null || isGroupATeamCode(val);
+    }
+
+    function isValidGoalCount(val) {
+      return val is int && val >= 0 && val <= 99;
+    }
+
+    function isNullableGoalCount(val) {
+      return val == null || isValidGoalCount(val);
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS
+    // =========================================================================
+    function isValidSeason(data, seasonId) {
+      return data.keys().hasAll([
+        'seasonId', 'eventName', 'eventDate', 'timezone',
+        'activeTeamCount', 'physicalMatchCount', 'tournamentStatus',
+        'updatedAt', 'updatedBy', 'version'
+      ])
+      && data.keys().hasOnly([
+        'seasonId', 'eventName', 'eventDate', 'timezone',
+        'activeTeamCount', 'physicalMatchCount', 'tournamentStatus',
+        'matchDurationMinutes', 'notes', 'completedAt', 'completedBy',
+        'updatedAt', 'updatedBy', 'version'
+      ])
+      && data.seasonId == seasonId
+      && data.eventName is string && data.eventName.size() >= 1 && data.eventName.size() <= 200
+      && data.eventDate is string && data.eventDate.size() >= 4 && data.eventDate.size() <= 40
+      && data.timezone is string && data.timezone.size() >= 3 && data.timezone.size() <= 64
+      && data.activeTeamCount == 11
+      && data.physicalMatchCount == 27
+      && data.tournamentStatus in ['UPCOMING', 'IN_PROGRESS', 'COMPLETED']
+      && (!('matchDurationMinutes' in data) || (data.matchDurationMinutes is int && data.matchDurationMinutes >= 5 && data.matchDurationMinutes <= 120))
+      && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+      && (!('completedAt' in data) || data.completedAt == null || (data.completedAt is string && data.completedAt.size() <= 64))
+      && (!('completedBy' in data) || data.completedBy == null || (data.completedBy is string && data.completedBy.size() <= 128))
+      && data.version is int && data.version >= 1
+      && isValidTimestampUpdate(data);
+    }
+
+    function isValidTeam(data, teamCode) {
+      return data.keys().hasAll(['code', 'name', 'group', 'logoUrl', 'active', 'updatedAt', 'updatedBy'])
+      && data.keys().hasOnly(['code', 'name', 'group', 'logoUrl', 'active', 'updatedAt', 'updatedBy'])
+      && isAllowedTeamCode(data.code)
+      && string(data.code) == teamCode
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.group in ['A', 'B']
+      && data.logoUrl is string && data.logoUrl.size() >= 1 && data.logoUrl.size() <= 200
+      && data.active == true
+      && isValidTimestampUpdate(data);
+    }
+
+    function isValidMatch(data, matchId) {
+      return data.keys().hasAll([
+        'id', 'matchNumber', 'group', 'field', 'session', 'type',
+        'homeTeamCode', 'awayTeamCode', 'scheduledKickoff',
+        'status', 'homeNormalGoals', 'awayNormalGoals',
+        'homeScore', 'awayScore', 'penaltyEligibleTeam',
+        'penaltyOutcome', 'penaltyGoal', 'finalized',
+        'version', 'updatedAt', 'updatedBy'
+      ])
+      && data.keys().hasOnly([
+        'id', 'matchNumber', 'group', 'field', 'session', 'type',
+        'homeTeamCode', 'awayTeamCode', 'scheduledKickoff',
+        'actualStartedAt', 'finishedAt', 'finalizedAt',
+        'status', 'homeNormalGoals', 'awayNormalGoals',
+        'homeScore', 'awayScore', 'penaltyEligibleTeam',
+        'penaltyOutcome', 'penaltyGoal', 'penaltyReason',
+        'correctionReason', 'finalized',
+        'version', 'updatedAt', 'updatedBy'
+      ])
+      && data.id == matchId
+      && data.matchNumber is int && data.matchNumber >= 1 && data.matchNumber <= 28
+      && data.group in ['A', 'B']
+      && data.field in [1, 2]
+      && data.session in ['MORNING', 'AFTERNOON']
+      && data.type in ['REGULAR', 'EXTRA', 'BYE']
+      && isNullableTeamCode(data.homeTeamCode)
+      && isNullableTeamCode(data.awayTeamCode)
+      && (data.scheduledKickoff == null || (data.scheduledKickoff is string && data.scheduledKickoff.size() <= 40))
+      && (!('actualStartedAt' in data) || data.actualStartedAt == null || (data.actualStartedAt is string && data.actualStartedAt.size() <= 64))
+      && (!('finishedAt' in data) || data.finishedAt == null || (data.finishedAt is string && data.finishedAt.size() <= 64))
+      && (!('finalizedAt' in data) || data.finalizedAt == null || (data.finalizedAt is string && data.finalizedAt.size() <= 64))
+      && data.status in ['WAITING_DRAW', 'SCHEDULED', 'LIVE', 'HALFTIME', 'PAUSED', 'FINISHED', 'POSTPONED', 'BYE_CONFIRMED']
+      && isValidGoalCount(data.homeNormalGoals)
+      && isValidGoalCount(data.awayNormalGoals)
+      && isNullableGoalCount(data.homeScore)
+      && isNullableGoalCount(data.awayScore)
+      && isNullableTeamCode(data.penaltyEligibleTeam)
+      && data.penaltyOutcome in ['NOT_APPLICABLE', 'PENDING', 'SCORED', 'MISSED', 'WAIVED']
+      && data.penaltyGoal is int && data.penaltyGoal in [0, 1]
+      && (!('penaltyReason' in data) || data.penaltyReason == null || (data.penaltyReason is string && data.penaltyReason.size() <= 200))
+      && (!('correctionReason' in data) || data.correctionReason == null || (data.correctionReason is string && data.correctionReason.size() <= 200))
+      && data.finalized is bool
+      && data.version is int && data.version >= 1
+      && isValidTimestampUpdate(data);
+    }
+
+    function isValidGroupADraw(data) {
+      return data.keys().hasAll([
+        'positionA', 'positionB', 'positionC', 'positionD', 'positionE',
+        'status', 'byeConfirmed', 'updatedAt', 'updatedBy', 'version'
+      ])
+      && data.keys().hasOnly([
+        'positionA', 'positionB', 'positionC', 'positionD', 'positionE',
+        'status', 'byeConfirmed', 'confirmedAt', 'confirmedBy',
+        'updatedAt', 'updatedBy', 'version'
+      ])
+      && isNullableGroupATeamCode(data.positionA)
+      && isNullableGroupATeamCode(data.positionB)
+      && isNullableGroupATeamCode(data.positionC)
+      && isNullableGroupATeamCode(data.positionD)
+      && isNullableGroupATeamCode(data.positionE)
+      && data.status in ['PENDING', 'CONFIRMED']
+      && data.byeConfirmed is bool
+      && (!('confirmedAt' in data) || data.confirmedAt == null || (data.confirmedAt is string && data.confirmedAt.size() <= 64))
+      && (!('confirmedBy' in data) || data.confirmedBy == null || (data.confirmedBy is string && data.confirmedBy.size() <= 128))
+      && data.version is int && data.version >= 1
+      && isValidTimestampUpdate(data);
+    }
+
+    function isValidPublicSummary(data, docId) {
+      return data.keys().hasAll(['kind', 'updatedAt', 'updatedBy', 'version'])
+      && docId in ['overview', 'field1', 'field2', 'standings']
+      && data.kind == docId
+      && data.version is int && data.version >= 1
+      && isValidTimestampUpdate(data)
+      && (
+        (docId == 'overview' && data.keys().hasOnly([
+          'kind', 'tournamentStatus', 'progress', 'liveMatchIds', 'latestFinishedIds',
+          'leaderTeamCode', 'championTeamCode', 'updatedAt', 'updatedBy', 'version'
+        ]))
+        || (docId in ['field1', 'field2'] && data.keys().hasOnly([
+          'kind', 'field', 'currentMatchId', 'nextMatchId', 'updatedAt', 'updatedBy', 'version'
+        ]))
+        || (docId == 'standings' && data.keys().hasOnly([
+          'kind', 'overall', 'groupA', 'groupB', 'updatedAt', 'updatedBy', 'version'
+        ]) && data.overall is list && data.overall.size() <= 11
+           && data.groupA is list && data.groupA.size() <= 5
+           && data.groupB is list && data.groupB.size() <= 6)
+      );
+    }
+
+    // =========================================================================
+    // CONNECTION CHECK DOCUMENT
+    // =========================================================================
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // =========================================================================
+    // PUBLIC COMPETITION DATA (Public Read, Single-Admin Write)
+    // =========================================================================
+    match /seasons/{seasonId} {
+      allow get: if isValidId(seasonId);
+      allow list: if false;
+      allow create: if isAdmin() && isValidId(seasonId) && isValidSeason(incoming(), seasonId);
+      allow update: if isAdmin() && isValidId(seasonId) && isValidSeason(incoming(), seasonId)
+                    && incoming().version >= existing().version;
+      allow delete: if false;
+
+      match /teams/{teamCode} {
+        allow get: if isValidId(teamCode);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(teamCode) && isValidTeam(incoming(), teamCode);
+        allow update: if isAdmin() && isValidId(teamCode) && isValidTeam(incoming(), teamCode);
+        allow delete: if false;
+      }
+
+      match /matches/{matchId} {
+        allow get: if isValidId(matchId);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(matchId) && isValidMatch(incoming(), matchId);
+        allow update: if isAdmin() && isValidId(matchId) && isValidMatch(incoming(), matchId)
+                      && incoming().version >= existing().version;
+        allow delete: if false;
+      }
+
+      match /draws/{drawId} {
+        allow get: if isValidId(drawId);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(drawId) && isValidGroupADraw(incoming());
+        allow update: if isAdmin() && isValidId(drawId) && isValidGroupADraw(incoming())
+                      && incoming().version >= existing().version;
+        allow delete: if false;
+      }
+
+      match /publicData/{docId} {
+        allow get: if isValidId(docId);
+        allow list: if true;
+        allow create: if isAdmin() && isValidId(docId) && isValidPublicSummary(incoming(), docId);
+        allow update: if isAdmin() && isValidId(docId) && isValidPublicSummary(incoming(), docId)
+                      && incoming().version >= existing().version;
+        allow delete: if false;
+      }
+    }
+  }
+}
