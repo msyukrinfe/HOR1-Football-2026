@@ -8,7 +8,13 @@ import type {
   StandingRow,
   TeamData,
 } from '../types/competition';
-import { EXCLUDED_TEAM_CODE, GROUP_A_CODES } from './constants';
+import {
+  EXCLUDED_TEAM_CODE,
+  GROUP_A_CODES,
+  INITIAL_SEASON,
+  OFFICIAL_FIXTURES,
+  OFFICIAL_TEAMS,
+} from './constants';
 
 export interface PenaltyEligibilityResult {
   yearGap: number;
@@ -412,3 +418,130 @@ export function isTournamentComplete(
   const completed = ready && season?.tournamentStatus === 'COMPLETED';
   return { ready, completed, reasons };
 }
+
+export interface ResetCompetitionSummary {
+  activeTeams: number;
+  totalPhysicalMatches: number;
+  completedPhysicalMatches: number;
+  liveMatchesCount: number;
+  allTeamsPointsZero: boolean;
+  drawStatus: 'PENDING';
+  byeConfirmed: false;
+}
+
+export interface ResetCompetitionStateResult {
+  season: SeasonData;
+  draw: GroupADrawData;
+  matches: MatchData[];
+  standings: {
+    overall: StandingRow[];
+    groupA: StandingRow[];
+    groupB: StandingRow[];
+  };
+  progress: CompetitionProgress;
+  summary: ResetCompetitionSummary;
+}
+
+/**
+ * Computes a clean pre-tournament state for season 2026 while preserving
+ * all permanent configuration (event info, teams, logos, matchDurationMinutes,
+ * organizer notes, scheduled kickoff times, field/group assignments, and version guards).
+ */
+export function buildResetCompetitionState(params?: {
+  currentSeason?: SeasonData | null;
+  currentDraw?: GroupADrawData | null;
+  currentMatches?: MatchData[];
+}): ResetCompetitionStateResult {
+  const existingMatchesMap = new Map<string, MatchData>();
+  for (const m of params?.currentMatches ?? []) {
+    existingMatchesMap.set(m.id, m);
+  }
+
+  const currentSeason = params?.currentSeason;
+  const resetSeason: SeasonData = {
+    seasonId: INITIAL_SEASON.seasonId,
+    eventName: INITIAL_SEASON.eventName,
+    eventDate: INITIAL_SEASON.eventDate,
+    timezone: INITIAL_SEASON.timezone,
+    activeTeamCount: INITIAL_SEASON.activeTeamCount,
+    physicalMatchCount: INITIAL_SEASON.physicalMatchCount,
+    tournamentStatus: 'UPCOMING',
+    matchDurationMinutes: currentSeason?.matchDurationMinutes ?? INITIAL_SEASON.matchDurationMinutes ?? 20,
+    notes: currentSeason?.notes ?? INITIAL_SEASON.notes ?? '',
+    completedAt: null,
+    completedBy: null,
+    version: Math.max(1, (currentSeason?.version ?? 1) + 1),
+  };
+
+  const currentDraw = params?.currentDraw;
+  const resetDraw: GroupADrawData = {
+    positionA: null,
+    positionB: null,
+    positionC: null,
+    positionD: null,
+    positionE: null,
+    status: 'PENDING',
+    byeConfirmed: false,
+    confirmedAt: null,
+    confirmedBy: null,
+    version: Math.max(1, (currentDraw?.version ?? 1) + 1),
+  };
+
+  const resetMatches: MatchData[] = OFFICIAL_FIXTURES.map((template) => {
+    const prev = existingMatchesMap.get(template.id);
+    const isUnassignedSlot =
+      template.type === 'BYE' || template.homeTeamCode === null || template.awayTeamCode === null;
+
+    const eligibility = isUnassignedSlot
+      ? { eligibleTeam: null, penaltyAttempts: 0 as const }
+      : calculatePenaltyEligibility(template.homeTeamCode, template.awayTeamCode);
+
+    return {
+      id: template.id,
+      matchNumber: template.matchNumber,
+      group: template.group,
+      field: template.field,
+      session: template.session,
+      type: template.type,
+      homeTeamCode: template.homeTeamCode,
+      awayTeamCode: template.awayTeamCode,
+      scheduledKickoff: template.scheduledKickoff,
+      actualStartedAt: null,
+      finishedAt: null,
+      finalizedAt: null,
+      status: isUnassignedSlot ? 'WAITING_DRAW' : 'SCHEDULED',
+      homeNormalGoals: 0,
+      awayNormalGoals: 0,
+      homeScore: null,
+      awayScore: null,
+      penaltyEligibleTeam: eligibility.eligibleTeam,
+      penaltyOutcome: eligibility.eligibleTeam !== null ? 'PENDING' : 'NOT_APPLICABLE',
+      penaltyGoal: 0,
+      penaltyReason: null,
+      correctionReason: null,
+      finalized: false,
+      version: Math.max(1, (prev?.version ?? 1) + 1),
+    };
+  });
+
+  const standings = calculateStandings(OFFICIAL_TEAMS, resetMatches, resetDraw);
+  const progress = calculateCompetitionProgress(resetMatches, resetDraw);
+
+  return {
+    season: resetSeason,
+    draw: resetDraw,
+    matches: resetMatches,
+    standings,
+    progress,
+    summary: {
+      activeTeams: standings.overall.length,
+      totalPhysicalMatches: progress.totalPhysicalMatches,
+      completedPhysicalMatches: progress.completedPhysicalMatches,
+      liveMatchesCount: progress.liveMatchesCount,
+      allTeamsPointsZero: standings.overall.every((row) => row.points === 0 && row.played === 0),
+      drawStatus: 'PENDING',
+      byeConfirmed: false,
+    },
+  };
+}
+

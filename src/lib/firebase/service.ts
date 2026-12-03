@@ -15,6 +15,7 @@ import {
 } from '../competition/constants';
 import {
   applyGroupADrawToMatches,
+  buildResetCompetitionState,
   calculateCompetitionProgress,
   calculateMatchScore,
   calculateStandings,
@@ -22,6 +23,7 @@ import {
   isTournamentComplete,
   validateGroupADraw,
   validateMatchStatusTransition,
+  type ResetCompetitionSummary,
 } from '../competition/engine';
 import type {
   GroupADrawData,
@@ -36,6 +38,18 @@ import type {
 } from '../types/competition';
 import { getConfiguredFirestore } from './config';
 import { handleFirestoreError, OperationType } from './errors';
+
+const FOOTBALL_CACHE_KEY = 'hor1_2026_public_cache_v1';
+
+function clearFootballCachedSnapshot(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(FOOTBALL_CACHE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 export function convertTimestampToIso(val: unknown): string | null {
   if (!val) return null;
@@ -531,6 +545,7 @@ export async function saveGroupADrawTransaction(params: {
   positionD: number;
   positionE: number;
   actorUid: string;
+  expectedVersion?: number;
 }): Promise<void> {
   const database = getConfiguredFirestore();
 
@@ -582,6 +597,14 @@ export async function saveGroupADrawTransaction(params: {
             byeConfirmed: false,
             version: 0,
           };
+
+      if (
+        typeof params.expectedVersion === 'number' &&
+        drawSnap.exists() &&
+        prevDraw.version !== params.expectedVersion
+      ) {
+        throw new Error('VERSION_CONFLICT: ข้อมูลจับฉลากถูกอัปเดตหรือรีเซ็ตจากอุปกรณ์อื่นแล้ว กรุณาลองใหม่');
+      }
 
       const nowIso = new Date().toISOString();
       const nextDraw: GroupADrawData = {
@@ -644,7 +667,10 @@ export async function saveGroupADrawTransaction(params: {
   }
 }
 
-export async function confirmGroupAByeTransaction(actorUid: string): Promise<void> {
+export async function confirmGroupAByeTransaction(
+  actorUid: string,
+  expectedVersion?: number
+): Promise<void> {
   const database = getConfiguredFirestore();
 
   try {
@@ -671,6 +697,9 @@ export async function confirmGroupAByeTransaction(actorUid: string): Promise<voi
         throw new Error('ยังไม่ได้บันทึกผลจับฉลากสาย A');
       }
       const draw = normalizeDrawDoc(drawSnap.data() as Record<string, unknown>);
+      if (typeof expectedVersion === 'number' && draw.version !== expectedVersion) {
+        throw new Error('VERSION_CONFLICT: ข้อมูลชนะบายถูกอัปเดตหรือรีเซ็ตจากอุปกรณ์อื่นแล้ว กรุณาลองใหม่');
+      }
       if (draw.status !== 'CONFIRMED' || !draw.positionE) {
         throw new Error('กรุณาบันทึกและยืนยันผลจับฉลากสาย A ก่อนยืนยันผลชนะบาย');
       }
@@ -874,4 +903,142 @@ export async function fetchAllCompetitionSnapshot() {
     draw: drawSnap.exists() ? normalizeDrawDoc(drawSnap.data() as Record<string, unknown>) : null,
     matches: matchesSnap.docs.map((d) => normalizeMatchDoc(d.data() as Record<string, unknown>)),
   };
+}
+
+/**
+ * Atomically resets ALL football test results strictly under `seasons/2026`
+ * and its subcollections (`matches`, `draws`, `publicData`, missing `teams`)
+ * without deleting collections, modifying rules, or touching any unrelated
+ * application data (e.g. Darus Care collections).
+ */
+export async function resetCompetitionDataTransaction(
+  actorUid: string
+): Promise<ResetCompetitionSummary> {
+  if (!actorUid || !actorUid.trim()) {
+    throw new Error('ไม่พบสิทธิ์ผู้ดูแลระบบที่เข้าสู่ระบบอยู่ กรุณาเข้าสู่ระบบใหม่อีกครั้ง');
+  }
+  const database = getConfiguredFirestore();
+
+  try {
+    let resultSummary: ResetCompetitionSummary | null = null;
+
+    await runTransaction(database, async (tx) => {
+      const seasonRef = doc(database, 'seasons', SEASON_ID);
+      const drawRef = doc(database, 'seasons', SEASON_ID, 'draws', 'group-a');
+      const overviewRef = doc(database, 'seasons', SEASON_ID, 'publicData', 'overview');
+      const field1Ref = doc(database, 'seasons', SEASON_ID, 'publicData', 'field1');
+      const field2Ref = doc(database, 'seasons', SEASON_ID, 'publicData', 'field2');
+      const standingsRef = doc(database, 'seasons', SEASON_ID, 'publicData', 'standings');
+
+      const [seasonSnap, drawSnap, overviewSnap, field1Snap, field2Snap, standingsSnap] =
+        await Promise.all([
+          tx.get(seasonRef),
+          tx.get(drawRef),
+          tx.get(overviewRef),
+          tx.get(field1Ref),
+          tx.get(field2Ref),
+          tx.get(standingsRef),
+        ]);
+
+      const teamSnaps = await Promise.all(
+        OFFICIAL_TEAMS.map((team) =>
+          tx.get(doc(database, 'seasons', SEASON_ID, 'teams', String(team.code)))
+        )
+      );
+
+      const matchSnaps = await Promise.all(
+        OFFICIAL_FIXTURES.map((match) =>
+          tx.get(doc(database, 'seasons', SEASON_ID, 'matches', match.id))
+        )
+      );
+
+      const currentSeason = seasonSnap.exists()
+        ? normalizeSeasonDoc(seasonSnap.data() as Record<string, unknown>)
+        : null;
+      const currentDraw = drawSnap.exists()
+        ? normalizeDrawDoc(drawSnap.data() as Record<string, unknown>)
+        : null;
+      const currentMatches = matchSnaps.map((snap, i) =>
+        snap.exists()
+          ? normalizeMatchDoc(snap.data() as Record<string, unknown>)
+          : OFFICIAL_FIXTURES[i]
+      );
+
+      const resetState = buildResetCompetitionState({
+        currentSeason,
+        currentDraw,
+        currentMatches,
+      });
+
+      // Preserve existing active teams; ensure all 11 official teams exist
+      teamSnaps.forEach((snap, idx) => {
+        if (!snap.exists()) {
+          const team = OFFICIAL_TEAMS[idx];
+          tx.set(snap.ref, {
+            ...team,
+            updatedAt: serverTimestamp(),
+            updatedBy: actorUid,
+          });
+        }
+      });
+
+      // Reset all 28 match records in-place with incremented versions
+      resetState.matches.forEach((resetMatch, idx) => {
+        const matchRef = matchSnaps[idx].ref;
+        tx.set(matchRef, {
+          ...resetMatch,
+          updatedAt: serverTimestamp(),
+          updatedBy: actorUid,
+        });
+      });
+
+      // Reset Group A draw & season state while preserving organizer settings
+      tx.set(drawRef, {
+        ...resetState.draw,
+        updatedAt: serverTimestamp(),
+        updatedBy: actorUid,
+      });
+
+      tx.set(seasonRef, {
+        ...resetState.season,
+        updatedAt: serverTimestamp(),
+        updatedBy: actorUid,
+      });
+
+      // Rebuild all public summary documents atomically
+      const summaries = buildPublicSummaries({
+        season: resetState.season,
+        teams: OFFICIAL_TEAMS,
+        matches: resetState.matches,
+        draw: resetState.draw,
+        actorUid,
+        prevVersions: {
+          overview: overviewSnap.exists() ? Number(overviewSnap.data().version ?? 0) : 0,
+          field1: field1Snap.exists() ? Number(field1Snap.data().version ?? 0) : 0,
+          field2: field2Snap.exists() ? Number(field2Snap.data().version ?? 0) : 0,
+          standings: standingsSnap.exists() ? Number(standingsSnap.data().version ?? 0) : 0,
+        },
+      });
+
+      tx.set(overviewRef, summaries.overview);
+      tx.set(field1Ref, summaries.field1);
+      tx.set(field2Ref, summaries.field2);
+      tx.set(standingsRef, summaries.standings);
+
+      resultSummary = resetState.summary;
+    });
+
+    // Clear ONLY football-specific local cache after Firestore transaction commits
+    clearFootballCachedSnapshot();
+
+    if (!resultSummary) {
+      throw new Error('ไม่สามารถยืนยันผลการรีเซ็ตข้อมูลได้');
+    }
+    return resultSummary;
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('VERSION_CONFLICT')) {
+      throw error;
+    }
+    handleFirestoreError(error, OperationType.WRITE, `seasons/${SEASON_ID}`);
+  }
 }

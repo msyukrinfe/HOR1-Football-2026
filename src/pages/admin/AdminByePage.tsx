@@ -27,7 +27,7 @@ export const AdminByePage: React.FC = () => {
     setSaving(true);
     setFeedback(null);
     try {
-      await confirmGroupAByeTransaction(user.uid);
+      await confirmGroupAByeTransaction(user.uid, draw?.version);
       setFeedback({
         type: 'success',
         text: `ยืนยันผลชนะบายสำหรับรหัส ${byeTeam} สำเร็จ (+3 คะแนนเข้าตารางอันดับแล้ว)`,

@@ -64,6 +64,7 @@ export const AdminDrawPage: React.FC = () => {
         positionD: posD!,
         positionE: posE!,
         actorUid: user.uid,
+        expectedVersion: draw?.version,
       });
       setFeedback({
         type: 'success',

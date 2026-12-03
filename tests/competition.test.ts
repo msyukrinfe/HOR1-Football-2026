@@ -11,6 +11,7 @@ import {
 } from '../src/lib/competition/constants';
 import {
   applyGroupADrawToMatches,
+  buildResetCompetitionState,
   calculateCompetitionProgress,
   calculateMatchScore,
   calculatePenaltyEligibility,
@@ -574,4 +575,196 @@ describe('Named Cloud Firestore Database Configuration', () => {
     expect(res.error).toContain('Firebase Database ID is not configured');
   });
 });
+
+describe('Reset Competition Data Lifecycle', () => {
+  it('resets populated test tournament (matches, pre-match penalty, Group A draw, bye, champion) back to clean pre-competition state', () => {
+    // 1-5: Simulate populated test tournament with draw, bye, pre-match penalty, live & completed matches
+    let testMatches = applyGroupADrawToMatches(cloneFixtures(), {
+      positionA: 37,
+      positionB: 39,
+      positionC: 41,
+      positionD: 42,
+      positionE: 40,
+    });
+
+    // Finalize every physical match; score pre-match penalty on A06 (37 vs 41) & B03 (47 vs 48 has gap 1, B05 44 vs 48 gap 4)
+    for (const m of testMatches) {
+      if (m.type === 'BYE') continue;
+      const pen = m.penaltyEligibleTeam ? 'SCORED' : 'NOT_APPLICABLE';
+      testMatches = finalizeMatch(testMatches, m.id, 2, 1, pen);
+      testMatches = testMatches.map((item) =>
+        item.id === m.id
+          ? {
+              ...item,
+              actualStartedAt: '2026-12-06T08:30:00+07:00',
+              finishedAt: '2026-12-06T08:50:00+07:00',
+              finalizedAt: '2026-12-06T08:51:00+07:00',
+              correctionReason: 'test correction',
+              penaltyReason: 'test note',
+              version: 5,
+            }
+          : item
+      );
+    }
+    testMatches = testMatches.map((m) =>
+      m.id === 'A-BYE'
+        ? { ...m, status: 'BYE_CONFIRMED', finalized: true, finalizedAt: '2026-12-06T14:00:00+07:00', version: 3 }
+        : m
+    );
+
+    const testDraw: GroupADrawData = {
+      positionA: 37,
+      positionB: 39,
+      positionC: 41,
+      positionD: 42,
+      positionE: 40,
+      status: 'CONFIRMED',
+      byeConfirmed: true,
+      confirmedAt: '2026-12-06T12:00:00+07:00',
+      confirmedBy: 'admin-uid',
+      version: 4,
+    };
+
+    const testSeason = {
+      ...INITIAL_SEASON,
+      tournamentStatus: 'COMPLETED' as const,
+      matchDurationMinutes: 25,
+      notes: 'Preserve organizer announcement',
+      completedAt: '2026-12-06T16:00:00+07:00',
+      completedBy: 'admin-uid',
+      version: 9,
+    };
+
+    const preResetStandings = calculateStandings(OFFICIAL_TEAMS, testMatches, testDraw);
+    expect(preResetStandings.overall.some((r) => r.points > 0)).toBe(true);
+    expect(preResetStandings.overall.find((r) => r.teamCode === 40)?.hasConfirmedBye).toBe(true);
+
+    // 6. Execute reset
+    const reset = buildResetCompetitionState({
+      currentSeason: testSeason,
+      currentDraw: testDraw,
+      currentMatches: testMatches,
+    });
+
+    // 7. All 11 active teams have 0 points & 0 played; Team 38 excluded; seniority order preserved
+    expect(reset.standings.overall).toHaveLength(11);
+    expect(reset.standings.groupA).toHaveLength(5);
+    expect(reset.standings.groupB).toHaveLength(6);
+    expect(reset.standings.overall.some((r) => r.teamCode === EXCLUDED_TEAM_CODE)).toBe(false);
+    expect(
+      reset.standings.overall.every(
+        (r) =>
+          r.points === 0 &&
+          r.played === 0 &&
+          r.actualMatchesPlayed === 0 &&
+          r.wins === 0 &&
+          r.draws === 0 &&
+          r.losses === 0 &&
+          r.byeWins === 0 &&
+          r.goalsFor === 0 &&
+          r.goalsAgainst === 0 &&
+          r.goalDifference === 0 &&
+          !r.hasConfirmedBye
+      )
+    ).toBe(true);
+    expect(reset.standings.overall.map((r) => r.teamCode)).toEqual([
+      37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48,
+    ]);
+
+    // 8-9. All 27 physical matches + A-BYE restored to unplayed initial state without finalized 0-0
+    expect(reset.matches).toHaveLength(28);
+    const byId = Object.fromEntries(reset.matches.map((m) => [m.id, m]));
+
+    expect(byId['A11'].homeTeamCode).toBeNull();
+    expect(byId['A11'].awayTeamCode).toBeNull();
+    expect(byId['A11'].status).toBe('WAITING_DRAW');
+    expect(byId['A11'].scheduledKickoff).toBe('2026-12-06T13:30:00+07:00');
+    expect(byId['A11'].penaltyEligibleTeam).toBeNull();
+    expect(byId['A11'].penaltyOutcome).toBe('NOT_APPLICABLE');
+
+    expect(byId['A12'].homeTeamCode).toBeNull();
+    expect(byId['A12'].awayTeamCode).toBeNull();
+    expect(byId['A12'].status).toBe('WAITING_DRAW');
+    expect(byId['A12'].scheduledKickoff).toBe('2026-12-06T13:50:00+07:00');
+    expect(byId['A12'].penaltyEligibleTeam).toBeNull();
+
+    expect(byId['A-BYE'].homeTeamCode).toBeNull();
+    expect(byId['A-BYE'].awayTeamCode).toBeNull();
+    expect(byId['A-BYE'].status).toBe('WAITING_DRAW');
+    expect(byId['A-BYE'].finalized).toBe(false);
+
+    // Pre-match penalty eligibility preserved & outcome reset to PENDING for eligible assigned matches
+    expect(byId['A06'].homeTeamCode).toBe(37);
+    expect(byId['A06'].awayTeamCode).toBe(41);
+    expect(byId['A06'].penaltyEligibleTeam).toBe(37);
+    expect(byId['A06'].penaltyOutcome).toBe('PENDING');
+    expect(byId['A06'].penaltyGoal).toBe(0);
+
+    expect(byId['B12'].homeTeamCode).toBe(43);
+    expect(byId['B12'].awayTeamCode).toBe(48);
+    expect(byId['B12'].penaltyEligibleTeam).toBe(43);
+    expect(byId['B12'].penaltyOutcome).toBe('PENDING');
+
+    for (const m of reset.matches) {
+      expect(m.finalized).toBe(false);
+      expect(m.homeNormalGoals).toBe(0);
+      expect(m.awayNormalGoals).toBe(0);
+      expect(m.homeScore).toBeNull();
+      expect(m.awayScore).toBeNull();
+      expect(m.penaltyGoal).toBe(0);
+      expect(m.actualStartedAt).toBeNull();
+      expect(m.finishedAt).toBeNull();
+      expect(m.finalizedAt).toBeNull();
+      expect(m.correctionReason).toBeNull();
+      expect(m.penaltyReason).toBeNull();
+    }
+
+    // Group A draw & Season overview reset while preserving settings (duration & notes)
+    expect(reset.draw).toEqual({
+      positionA: null,
+      positionB: null,
+      positionC: null,
+      positionD: null,
+      positionE: null,
+      status: 'PENDING',
+      byeConfirmed: false,
+      confirmedAt: null,
+      confirmedBy: null,
+      version: 5,
+    });
+    expect(reset.season.tournamentStatus).toBe('UPCOMING');
+    expect(reset.season.completedAt).toBeNull();
+    expect(reset.season.completedBy).toBeNull();
+    expect(reset.season.matchDurationMinutes).toBe(25);
+    expect(reset.season.notes).toBe('Preserve organizer announcement');
+    expect(reset.season.version).toBe(10);
+
+    // 10. No champion declared
+    const completion = isTournamentComplete(reset.matches, reset.draw, reset.standings.overall, reset.season);
+    expect(completion.completed).toBe(false);
+    expect(completion.ready).toBe(false);
+    expect(reset.progress.completedPhysicalMatches).toBe(0);
+    expect(reset.progress.liveMatchesCount).toBe(0);
+    expect(reset.progress.byeConfirmed).toBe(false);
+
+    // Version bumped on every match so stale pre-reset operations (v5) are blocked by v6
+    expect(byId['A01'].version).toBe(6);
+
+    // 15-16. Repeated reset does not duplicate records and recording new matches works cleanly
+    const secondReset = buildResetCompetitionState({
+      currentSeason: reset.season,
+      currentDraw: reset.draw,
+      currentMatches: reset.matches,
+    });
+    expect(secondReset.matches).toHaveLength(28);
+    expect(secondReset.season.version).toBe(11);
+    expect(secondReset.draw.version).toBe(6);
+
+    const afterNewMatch = finalizeMatch(secondReset.matches, 'A01', 3, 1);
+    const nextStandings = calculateStandings(OFFICIAL_TEAMS, afterNewMatch, secondReset.draw);
+    expect(nextStandings.overall.find((r) => r.teamCode === 37)?.points).toBe(3);
+    expect(nextStandings.overall.find((r) => r.teamCode === 39)?.points).toBe(0);
+  });
+});
+
 

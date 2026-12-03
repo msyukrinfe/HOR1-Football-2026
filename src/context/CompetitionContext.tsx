@@ -33,7 +33,17 @@ import type {
 } from '../lib/types/competition';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 
-const CACHE_KEY = 'hor1_2026_public_cache_v1';
+export const FOOTBALL_CACHE_KEY = 'hor1_2026_public_cache_v1';
+
+export function clearFootballLocalCache(): void {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(FOOTBALL_CACHE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
 
 interface CachedCompetitionPayload {
   season: SeasonData;
@@ -71,7 +81,7 @@ const CompetitionContext = createContext<CompetitionContextValue | null>(null);
 
 function loadCachedSnapshot(): CachedCompetitionPayload | null {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
+    const raw = localStorage.getItem(FOOTBALL_CACHE_KEY);
     if (!raw) return null;
     return JSON.parse(raw) as CachedCompetitionPayload;
   } catch {
@@ -81,7 +91,7 @@ function loadCachedSnapshot(): CachedCompetitionPayload | null {
 
 function saveCachedSnapshot(payload: CachedCompetitionPayload) {
   try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(payload));
+    localStorage.setItem(FOOTBALL_CACHE_KEY, JSON.stringify(payload));
   } catch {
     // Ignore storage quota errors
   }
@@ -185,6 +195,8 @@ export const CompetitionProvider: React.FC<{ children: React.ReactNode }> = ({ c
       (snap) => {
         if (snap.exists()) {
           setDraw(normalizeDrawDoc(snap.data() as Record<string, unknown>));
+        } else {
+          setDraw(null);
         }
       },
       (err) => {
