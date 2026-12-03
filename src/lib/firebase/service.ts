@@ -34,7 +34,7 @@ import type {
   SeasonData,
   TeamData,
 } from '../types/competition';
-import { db } from './config';
+import { getConfiguredFirestore } from './config';
 import { handleFirestoreError, OperationType } from './errors';
 
 export function convertTimestampToIso(val: unknown): string | null {
@@ -217,8 +217,7 @@ export async function initializeTournamentDataIdempotent(actorUid: string): Prom
   createdCount: number;
   skippedCount: number;
 }> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
 
   let createdCount = 0;
   let skippedCount = 0;
@@ -367,8 +366,7 @@ export async function updateMatchInTransaction(params: {
   updater: (current: MatchData) => Partial<MatchData>;
   recalculateStandings?: boolean;
 }): Promise<void> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
   const matchPath = `seasons/${SEASON_ID}/matches/${params.matchId}`;
 
   try {
@@ -534,8 +532,7 @@ export async function saveGroupADrawTransaction(params: {
   positionE: number;
   actorUid: string;
 }): Promise<void> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
 
   const validation = validateGroupADraw(params);
   if (!validation.valid) {
@@ -648,8 +645,7 @@ export async function saveGroupADrawTransaction(params: {
 }
 
 export async function confirmGroupAByeTransaction(actorUid: string): Promise<void> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
 
   try {
     await runTransaction(database, async (tx) => {
@@ -746,8 +742,7 @@ export async function updateTournamentSettingsTransaction(params: {
   matchDurationMinutes: number;
   notes: string;
 }): Promise<void> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
 
   try {
     await runTransaction(database, async (tx) => {
@@ -775,8 +770,7 @@ export async function completeTournamentTransaction(params: {
   actorUid: string;
   reopen?: boolean;
 }): Promise<void> {
-  if (!db) throw new Error('ยังไม่ได้ตั้งค่าฐานข้อมูล Firebase');
-  const database = db;
+  const database = getConfiguredFirestore();
 
   try {
     await runTransaction(database, async (tx) => {
@@ -859,9 +853,9 @@ export async function completeTournamentTransaction(params: {
 }
 
 export async function checkSeasonSeeded(): Promise<boolean> {
-  if (!db) return false;
   try {
-    const snap = await getDoc(doc(db, 'seasons', SEASON_ID));
+    const database = getConfiguredFirestore();
+    const snap = await getDoc(doc(database, 'seasons', SEASON_ID));
     return snap.exists();
   } catch {
     return false;
@@ -869,11 +863,11 @@ export async function checkSeasonSeeded(): Promise<boolean> {
 }
 
 export async function fetchAllCompetitionSnapshot() {
-  if (!db) return null;
+  const database = getConfiguredFirestore();
   const [seasonSnap, drawSnap, matchesSnap] = await Promise.all([
-    getDoc(doc(db, 'seasons', SEASON_ID)),
-    getDoc(doc(db, 'seasons', SEASON_ID, 'draws', 'group-a')),
-    getDocs(collection(db, 'seasons', SEASON_ID, 'matches')),
+    getDoc(doc(database, 'seasons', SEASON_ID)),
+    getDoc(doc(database, 'seasons', SEASON_ID, 'draws', 'group-a')),
+    getDocs(collection(database, 'seasons', SEASON_ID, 'matches')),
   ]);
   return {
     season: seasonSnap.exists() ? normalizeSeasonDoc(seasonSnap.data() as Record<string, unknown>) : null,

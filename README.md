@@ -13,7 +13,8 @@
 ## สถาปัตยกรรมและเทคโนโลยีหลัก
 
 - **Frontend & PWA:** React 19 + TypeScript + Vite + Tailwind CSS v4 + `vite-plugin-pwa` (Workbox offline cache)
-- **Database & Auth:** Firebase Web SDK v13 (Firebase Authentication แบบ Email/Password + Cloud Firestore Real-time `onSnapshot` + `runTransaction`)
+- **Database & Auth:** Firebase Web SDK v13 (Firebase Authentication แบบ Email/Password + Cloud Firestore Named Database ผ่าน `NEXT_PUBLIC_FIREBASE_DATABASE_ID` + Real-time `onSnapshot` + `runTransaction`)
+- **Data Isolation:** ข้อมูลฟุตบอลทั้งหมดจัดเก็บแยกเฉพาะใต้ `seasons/2026` และ subcollections (`teams`, `matches`, `draws`, `publicData`) โดยไม่แตะต้องคอลเลกชันอื่นที่มีอยู่ในฐานข้อมูลเดิม (เช่น `encouragementMessages`, `users`)
 - **Authorization Model (Simplified Single-Admin):**
   - **Public Viewer:** เข้าชมทุกหน้าสาธารณะได้ทันทีโดยไม่ต้องล็อกอิน (สกอร์สด, ตารางแข่ง, ตารางคะแนน, รายชื่อทีม, กติกา, จอแสดงผลสนาม, สรุปผล, ติดตั้ง PWA)
   - **Administrator (บัญชีเดียว):** ล็อกอินผ่านหน้า `/admin/login` ด้วย Username (เช่น `admin`) ที่ map ภายในไปยัง `NEXT_PUBLIC_ADMIN_EMAIL` และตรวจสอบสิทธิ์เขียนข้อมูลผ่าน Firestore Security Rules ด้วย `adminUid()` รองรับการล็อกอินพร้อมกันหลายอุปกรณ์สำหรับเจ้าหน้าที่สนาม 1 และสนาม 2

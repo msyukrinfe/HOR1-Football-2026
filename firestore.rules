@@ -206,55 +206,63 @@ service cloud.firestore {
     }
 
     // =========================================================================
-    // CONNECTION CHECK DOCUMENT
+    // EXISTING APPLICATION COLLECTIONS (PRESERVE BEFORE DEPLOYING!)
     // =========================================================================
-    match /test/connection {
-      allow get: if true;
-      allow list, write: if false;
-    }
+    // Project: darus-care-eba27 | Database: ai-studio-9378616f-4ef7-4ca7-b464-9d16c275edc2
+    // IMPORTANT: Before deploying this file to darus-care-eba27, copy and keep
+    // your existing rules for `encouragementMessages`, `users`, and any other
+    // existing collections here so they are NOT overwritten.
+    // Alternatively, paste ONLY the `/seasons/{seasonId}` block below into your
+    // existing rules in Firebase Console -> Firestore -> Databases ->
+    // ai-studio-9378616f-4ef7-4ca7-b464-9d16c275edc2 -> Rules.
 
     // =========================================================================
-    // PUBLIC COMPETITION DATA (Public Read, Single-Admin Write)
+    // PUBLIC FOOTBALL COMPETITION DATA (Isolated under seasons/2026)
+    // Public Read (2026 only), Single-Admin Write
     // =========================================================================
+    function isFootballSeason(seasonId) {
+      return seasonId == '2026';
+    }
+
     match /seasons/{seasonId} {
-      allow get: if isValidId(seasonId);
+      allow get: if isValidId(seasonId) && isFootballSeason(seasonId);
       allow list: if false;
-      allow create: if isAdmin() && isValidId(seasonId) && isValidSeason(incoming(), seasonId);
-      allow update: if isAdmin() && isValidId(seasonId) && isValidSeason(incoming(), seasonId)
+      allow create: if isAdmin() && isValidId(seasonId) && isFootballSeason(seasonId) && isValidSeason(incoming(), seasonId);
+      allow update: if isAdmin() && isValidId(seasonId) && isFootballSeason(seasonId) && isValidSeason(incoming(), seasonId)
                     && incoming().version >= existing().version;
       allow delete: if false;
 
       match /teams/{teamCode} {
-        allow get: if isValidId(teamCode);
-        allow list: if true;
-        allow create: if isAdmin() && isValidId(teamCode) && isValidTeam(incoming(), teamCode);
-        allow update: if isAdmin() && isValidId(teamCode) && isValidTeam(incoming(), teamCode);
+        allow get: if isValidId(teamCode) && isFootballSeason(seasonId);
+        allow list: if isFootballSeason(seasonId);
+        allow create: if isAdmin() && isValidId(teamCode) && isFootballSeason(seasonId) && isValidTeam(incoming(), teamCode);
+        allow update: if isAdmin() && isValidId(teamCode) && isFootballSeason(seasonId) && isValidTeam(incoming(), teamCode);
         allow delete: if false;
       }
 
       match /matches/{matchId} {
-        allow get: if isValidId(matchId);
-        allow list: if true;
-        allow create: if isAdmin() && isValidId(matchId) && isValidMatch(incoming(), matchId);
-        allow update: if isAdmin() && isValidId(matchId) && isValidMatch(incoming(), matchId)
+        allow get: if isValidId(matchId) && isFootballSeason(seasonId);
+        allow list: if isFootballSeason(seasonId);
+        allow create: if isAdmin() && isValidId(matchId) && isFootballSeason(seasonId) && isValidMatch(incoming(), matchId);
+        allow update: if isAdmin() && isValidId(matchId) && isFootballSeason(seasonId) && isValidMatch(incoming(), matchId)
                       && incoming().version >= existing().version;
         allow delete: if false;
       }
 
       match /draws/{drawId} {
-        allow get: if isValidId(drawId);
-        allow list: if true;
-        allow create: if isAdmin() && isValidId(drawId) && isValidGroupADraw(incoming());
-        allow update: if isAdmin() && isValidId(drawId) && isValidGroupADraw(incoming())
+        allow get: if isValidId(drawId) && isFootballSeason(seasonId);
+        allow list: if isFootballSeason(seasonId);
+        allow create: if isAdmin() && isValidId(drawId) && isFootballSeason(seasonId) && isValidGroupADraw(incoming());
+        allow update: if isAdmin() && isValidId(drawId) && isFootballSeason(seasonId) && isValidGroupADraw(incoming())
                       && incoming().version >= existing().version;
         allow delete: if false;
       }
 
       match /publicData/{docId} {
-        allow get: if isValidId(docId);
-        allow list: if true;
-        allow create: if isAdmin() && isValidId(docId) && isValidPublicSummary(incoming(), docId);
-        allow update: if isAdmin() && isValidId(docId) && isValidPublicSummary(incoming(), docId)
+        allow get: if isValidId(docId) && isFootballSeason(seasonId);
+        allow list: if isFootballSeason(seasonId);
+        allow create: if isAdmin() && isValidId(docId) && isFootballSeason(seasonId) && isValidPublicSummary(incoming(), docId);
+        allow update: if isAdmin() && isValidId(docId) && isFootballSeason(seasonId) && isValidPublicSummary(incoming(), docId)
                       && incoming().version >= existing().version;
         allow delete: if false;
       }

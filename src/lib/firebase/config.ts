@@ -13,62 +13,125 @@ import {
 } from 'firebase/firestore';
 import appletConfig from '../../../firebase-applet-config.json';
 
-interface FirebaseRuntimeConfig {
+export interface FirebaseRuntimeConfig {
   apiKey: string;
   authDomain: string;
   projectId: string;
   storageBucket: string;
   messagingSenderId: string;
   appId: string;
-  firestoreDatabaseId?: string;
+  firestoreDatabaseId: string;
 }
 
-function readEnv(nextKey: string, viteKey: string): string {
-  const env = import.meta.env as Record<string, string | undefined>;
-  return (env[nextKey] || env[viteKey] || '').trim();
+export type EnvRecord = Record<string, string | undefined>;
+
+function readEnvFromSources(
+  nextKey: string,
+  viteKey: string,
+  overrideEnv?: EnvRecord
+): string {
+  if (overrideEnv) {
+    return (overrideEnv[nextKey] || overrideEnv[viteKey] || '').trim();
+  }
+  const metaEnv =
+    ((import.meta as unknown as { env?: EnvRecord }).env) ?? {};
+  const procEnv =
+    (globalThis as unknown as { process?: { env?: EnvRecord } }).process?.env ?? {};
+  return (
+    metaEnv[nextKey] ||
+    metaEnv[viteKey] ||
+    procEnv[nextKey] ||
+    procEnv[viteKey] ||
+    ''
+  ).trim();
 }
 
-function resolveFirebaseConfig(): FirebaseRuntimeConfig | null {
-  const envApiKey = readEnv('NEXT_PUBLIC_FIREBASE_API_KEY', 'VITE_FIREBASE_API_KEY');
-  const envProjectId = readEnv('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_PROJECT_ID');
-  const envAuthDomain = readEnv('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_AUTH_DOMAIN');
-  const envStorageBucket = readEnv('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET', 'VITE_FIREBASE_STORAGE_BUCKET');
-  const envSenderId = readEnv('NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', 'VITE_FIREBASE_MESSAGING_SENDER_ID');
-  const envAppId = readEnv('NEXT_PUBLIC_FIREBASE_APP_ID', 'VITE_FIREBASE_APP_ID');
-  const envDbId = readEnv('NEXT_PUBLIC_FIREBASE_DATABASE_ID', 'VITE_FIREBASE_DATABASE_ID');
+export function resolveFirebaseRuntimeConfig(overrideEnv?: EnvRecord): {
+  config: FirebaseRuntimeConfig | null;
+  error: string | null;
+} {
+  const envApiKey = readEnvFromSources('NEXT_PUBLIC_FIREBASE_API_KEY', 'VITE_FIREBASE_API_KEY', overrideEnv);
+  const envProjectId = readEnvFromSources('NEXT_PUBLIC_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_PROJECT_ID', overrideEnv);
+  const envAuthDomain = readEnvFromSources('NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_AUTH_DOMAIN', overrideEnv);
+  const envStorageBucket = readEnvFromSources('NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET', 'VITE_FIREBASE_STORAGE_BUCKET', overrideEnv);
+  const envSenderId = readEnvFromSources('NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID', 'VITE_FIREBASE_MESSAGING_SENDER_ID', overrideEnv);
+  const envAppId = readEnvFromSources('NEXT_PUBLIC_FIREBASE_APP_ID', 'VITE_FIREBASE_APP_ID', overrideEnv);
+  const envDbId = readEnvFromSources('NEXT_PUBLIC_FIREBASE_DATABASE_ID', 'VITE_FIREBASE_DATABASE_ID', overrideEnv);
 
-  if (envApiKey && envProjectId && envAppId) {
+  const hasAnyEnvConfig = Boolean(
+    envApiKey ||
+      envProjectId ||
+      envAuthDomain ||
+      envStorageBucket ||
+      envSenderId ||
+      envAppId ||
+      envDbId
+  );
+
+  // When environment variables are provided (e.g. Vercel / .env.local),
+  // require explicit NEXT_PUBLIC_FIREBASE_DATABASE_ID and never fall back to "(default)"
+  // or a different project's firebase-applet-config.json.
+  if (hasAnyEnvConfig) {
+    if (!envDbId) {
+      return {
+        config: null,
+        error: 'Firebase Database ID is not configured (กรุณาตั้งค่า NEXT_PUBLIC_FIREBASE_DATABASE_ID)',
+      };
+    }
+    if (!envApiKey || !envProjectId || !envAppId) {
+      return {
+        config: null,
+        error: 'ตั้งค่า Firebase Environment Variables ไม่ครบถ้วน (ต้องระบุ API Key, Project ID, App ID และ Database ID)',
+      };
+    }
     return {
-      apiKey: envApiKey,
-      authDomain: envAuthDomain || `${envProjectId}.firebaseapp.com`,
-      projectId: envProjectId,
-      storageBucket: envStorageBucket || `${envProjectId}.firebasestorage.app`,
-      messagingSenderId: envSenderId,
-      appId: envAppId,
-      firestoreDatabaseId: envDbId || undefined,
+      config: {
+        apiKey: envApiKey,
+        authDomain: envAuthDomain || `${envProjectId}.firebaseapp.com`,
+        projectId: envProjectId,
+        storageBucket: envStorageBucket || `${envProjectId}.firebasestorage.app`,
+        messagingSenderId: envSenderId,
+        appId: envAppId,
+        firestoreDatabaseId: envDbId,
+      },
+      error: null,
     };
   }
 
+  // Fallback for local AI Studio preview runtime when no env vars are set
   if (appletConfig?.apiKey && appletConfig?.projectId && appletConfig?.appId) {
+    const fallbackDbId = (appletConfig.firestoreDatabaseId || '').trim();
+    if (!fallbackDbId) {
+      return {
+        config: null,
+        error: 'Firebase Database ID is not configured',
+      };
+    }
     return {
-      apiKey: appletConfig.apiKey,
-      authDomain: appletConfig.authDomain,
-      projectId: appletConfig.projectId,
-      storageBucket: appletConfig.storageBucket,
-      messagingSenderId: appletConfig.messagingSenderId,
-      appId: appletConfig.appId,
-      firestoreDatabaseId: appletConfig.firestoreDatabaseId || undefined,
+      config: {
+        apiKey: appletConfig.apiKey,
+        authDomain: appletConfig.authDomain,
+        projectId: appletConfig.projectId,
+        storageBucket: appletConfig.storageBucket,
+        messagingSenderId: appletConfig.messagingSenderId,
+        appId: appletConfig.appId,
+        firestoreDatabaseId: fallbackDbId,
+      },
+      error: null,
     };
   }
 
-  return null;
+  return {
+    config: null,
+    error: 'Firebase Database ID is not configured',
+  };
 }
 
 export const ADMIN_CONFIG = {
   suggestedUsername: 'admin',
-  adminEmail: readEnv('NEXT_PUBLIC_ADMIN_EMAIL', 'VITE_ADMIN_EMAIL'),
-  adminUid: readEnv('NEXT_PUBLIC_ADMIN_UID', 'VITE_ADMIN_UID'),
-  appUrl: readEnv('NEXT_PUBLIC_APP_URL', 'VITE_APP_URL'),
+  adminEmail: readEnvFromSources('NEXT_PUBLIC_ADMIN_EMAIL', 'VITE_ADMIN_EMAIL'),
+  adminUid: readEnvFromSources('NEXT_PUBLIC_ADMIN_UID', 'VITE_ADMIN_UID'),
+  appUrl: readEnvFromSources('NEXT_PUBLIC_APP_URL', 'VITE_APP_URL'),
 };
 
 export function resolveLoginEmail(usernameOrEmail: string): string {
@@ -86,44 +149,70 @@ export function resolveLoginEmail(usernameOrEmail: string): string {
   return '';
 }
 
-export const firebaseConfig = resolveFirebaseConfig();
-export const isFirebaseConfigured = Boolean(firebaseConfig);
+const resolved = resolveFirebaseRuntimeConfig();
+export const firebaseConfig = resolved.config;
+export const firebaseConfigError = resolved.error;
+export const configuredDatabaseId = resolved.config?.firestoreDatabaseId ?? null;
+export const isFirebaseConfigured = Boolean(resolved.config && !resolved.error);
 
 let app: FirebaseApp | null = null;
 let authInstance: Auth | null = null;
 let dbInstance: Firestore | null = null;
 
-if (firebaseConfig) {
-  app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+if (resolved.config && !resolved.error) {
+  const databaseId = resolved.config.firestoreDatabaseId;
+  if (!databaseId) {
+    throw new Error('Firebase Database ID is not configured');
+  }
+  app = getApps().length > 0 ? getApps()[0] : initializeApp(resolved.config);
   authInstance = getAuth(app);
   setPersistence(authInstance, browserLocalPersistence).catch(() => {
     // Fallback gracefully if browser blocks persistent storage
   });
-  dbInstance = firebaseConfig.firestoreDatabaseId
-    ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-    : getFirestore(app);
+  // Always target the explicit named Cloud Firestore database — never "(default)".
+  dbInstance = getFirestore(app, databaseId);
+} else if (resolved.error) {
+  console.error('Firebase Configuration Error:', resolved.error);
 }
 
 export const firebaseApp = app;
 export const auth = authInstance;
 export const db = dbInstance;
 
-export async function testFirestoreConnection(): Promise<{ ok: boolean; error?: string }> {
+export function getConfiguredFirestore(): Firestore {
+  if (firebaseConfigError) {
+    throw new Error(firebaseConfigError);
+  }
   if (!dbInstance) {
-    return { ok: false, error: 'ยังไม่ได้ตั้งค่า Firebase' };
+    throw new Error('Firebase Database ID is not configured');
+  }
+  return dbInstance;
+}
+
+export async function testFirestoreConnection(): Promise<{ ok: boolean; error?: string }> {
+  if (firebaseConfigError) {
+    return { ok: false, error: firebaseConfigError };
+  }
+  if (!dbInstance) {
+    return { ok: false, error: 'Firebase Database ID is not configured' };
   }
   try {
-    await getDocFromServer(doc(dbInstance, 'test', 'connection'));
+    // Test connectivity strictly on the isolated football season document
+    await getDocFromServer(doc(dbInstance, 'seasons', '2026'));
     return { ok: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (message.includes('the client is offline')) {
+    if (
+      message.includes('the client is offline') ||
+      message.includes('does not exist') ||
+      message.includes('not-found') ||
+      message.includes('permission-denied')
+    ) {
       return {
         ok: false,
-        error: 'ไม่สามารถเชื่อมต่อฐานข้อมูล Firebase ได้ กรุณาตรวจสอบอินเทอร์เน็ตและการตั้งค่า',
+        error: message,
       };
     }
-    // Permission denied on test/connection still confirms server reachability
     return { ok: true };
   }
 }

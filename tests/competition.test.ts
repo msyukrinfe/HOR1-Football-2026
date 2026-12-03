@@ -21,6 +21,7 @@ import {
   validateGroupADraw,
   validateMatchStatusTransition,
 } from '../src/lib/competition/engine';
+import { resolveFirebaseRuntimeConfig } from '../src/lib/firebase/config';
 import { toThaiFirebaseError } from '../src/lib/firebase/errors';
 import type { GroupADrawData, MatchData } from '../src/lib/types/competition';
 import { groupADrawSchema, loginFormSchema, matchScoreUpdateSchema } from '../src/lib/validation/schemas';
@@ -535,5 +536,42 @@ describe('Zod Validation & Error Localization', () => {
       })
     );
     expect(toThaiFirebaseError(customWrapped)).toBe('ยังไม่ได้บันทึกผลจับฉลากสาย A');
+
+    expect(toThaiFirebaseError(new Error('Firebase Database ID is not configured'))).toContain(
+      'NEXT_PUBLIC_FIREBASE_DATABASE_ID'
+    );
+    expect(
+      toThaiFirebaseError(
+        new Error('The database (default) does not exist for project darus-care-eba27.')
+      )
+    ).toContain('NEXT_PUBLIC_FIREBASE_DATABASE_ID');
   });
 });
+
+describe('Named Cloud Firestore Database Configuration', () => {
+  it('connects explicitly when NEXT_PUBLIC_FIREBASE_DATABASE_ID is provided', () => {
+    const res = resolveFirebaseRuntimeConfig({
+      NEXT_PUBLIC_FIREBASE_API_KEY: 'test-api-key',
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'darus-care-eba27',
+      NEXT_PUBLIC_FIREBASE_APP_ID: '1:123456789:web:abcdef',
+      NEXT_PUBLIC_FIREBASE_DATABASE_ID: 'ai-studio-9378616f-4ef7-4ca7-b464-9d16c275edc2',
+    });
+
+    expect(res.error).toBeNull();
+    expect(res.config).not.toBeNull();
+    expect(res.config?.projectId).toBe('darus-care-eba27');
+    expect(res.config?.firestoreDatabaseId).toBe('ai-studio-9378616f-4ef7-4ca7-b464-9d16c275edc2');
+  });
+
+  it('throws an explicit configuration error and never silently falls back to (default) when NEXT_PUBLIC_FIREBASE_DATABASE_ID is missing', () => {
+    const res = resolveFirebaseRuntimeConfig({
+      NEXT_PUBLIC_FIREBASE_API_KEY: 'test-api-key',
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: 'darus-care-eba27',
+      NEXT_PUBLIC_FIREBASE_APP_ID: '1:123456789:web:abcdef',
+    });
+
+    expect(res.config).toBeNull();
+    expect(res.error).toContain('Firebase Database ID is not configured');
+  });
+});
+

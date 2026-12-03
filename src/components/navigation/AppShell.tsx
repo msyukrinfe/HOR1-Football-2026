@@ -27,7 +27,7 @@ interface AppShellProps {
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const location = useLocation();
   const { isAdmin } = useAuth();
-  const { isOnline, usingCachedData, lastSyncedAt, isSeeded, firebaseReady } = useCompetition();
+  const { isOnline, usingCachedData, lastSyncedAt, isSeeded, firebaseReady, error } = useCompetition();
   const [moreOpen, setMoreOpen] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
@@ -157,8 +157,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </div>
       )}
 
-      {/* Setup / Seeding Status Notice (if Firebase not configured or not seeded yet) */}
-      {!firebaseReady && (
+      {/* Setup / Connection Error / Seeding Status Notice */}
+      {error && (
+        <div
+          role="alert"
+          className="bg-red-50 border-b border-red-200 text-[#B91C1C] px-4 py-2.5 text-xs sm:text-sm font-medium"
+        >
+          <div className="max-w-7xl mx-auto text-center">{error}</div>
+        </div>
+      )}
+
+      {!firebaseReady && !error && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs sm:text-sm">
           <div className="max-w-7xl mx-auto text-center">
             ยังไม่ได้ตั้งค่าเชื่อมต่อ Firebase — ขณะนี้กำลังแสดงตารางโปรแกรมแข่งขันอย่างเป็นทางการแบบออฟไลน์
@@ -166,7 +175,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </div>
       )}
 
-      {firebaseReady && !isSeeded && (
+      {firebaseReady && !error && !isSeeded && (
         <div className="bg-indigo-50 border-b border-indigo-200 text-[#514B9B] px-4 py-2 text-xs sm:text-sm">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-2 text-center">
             <span>ฐานข้อมูลยังไม่ได้เริ่มต้นข้อมูลฤดูกาล 2026 (แสดงตารางการแข่งขันทางการล่วงหน้า)</span>

@@ -11,7 +11,12 @@ import {
   calculateStandings,
   isTournamentComplete,
 } from '../lib/competition/engine';
-import { db, isFirebaseConfigured, testFirestoreConnection } from '../lib/firebase/config';
+import {
+  firebaseConfigError,
+  getConfiguredFirestore,
+  isFirebaseConfigured,
+  testFirestoreConnection,
+} from '../lib/firebase/config';
 import { toThaiFirebaseError } from '../lib/firebase/errors';
 import {
   normalizeDrawDoc,
@@ -92,7 +97,7 @@ export const CompetitionProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [draw, setDraw] = useState<GroupADrawData | null>(null);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [usingCachedData, setUsingCachedData] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(firebaseConfigError);
 
   useEffect(() => {
     // Hydrate offline fallback immediately if available
@@ -105,18 +110,18 @@ export const CompetitionProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setUsingCachedData(true);
     }
 
-    if (!isFirebaseConfigured || !db) {
+    if (!isFirebaseConfigured) {
       setLoading(false);
       return;
     }
 
     testFirestoreConnection().then((res) => {
       if (!res.ok && res.error) {
-        setError(res.error);
+        setError(toThaiFirebaseError(res.error));
       }
     });
 
-    const database = db;
+    const database = getConfiguredFirestore();
     const seasonRef = doc(database, 'seasons', SEASON_ID);
     const matchesCol = collection(database, 'seasons', SEASON_ID, 'matches');
     const drawRef = doc(database, 'seasons', SEASON_ID, 'draws', 'group-a');

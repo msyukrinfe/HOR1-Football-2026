@@ -73,6 +73,12 @@ export function toThaiFirebaseError(error: unknown): string {
   if (raw.includes('auth/too-many-requests')) {
     return 'มีการพยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
   }
+  if (raw.includes('Firebase Database ID is not configured')) {
+    return 'ยังไม่ได้ตั้งค่า Firebase Database ID (กรุณาระบุ NEXT_PUBLIC_FIREBASE_DATABASE_ID)';
+  }
+  if (raw.includes('does not exist') || raw.includes('not-found')) {
+    return 'ไม่พบฐานข้อมูล Firestore ที่ระบุ กรุณาตรวจสอบ NEXT_PUBLIC_FIREBASE_PROJECT_ID และ NEXT_PUBLIC_FIREBASE_DATABASE_ID';
+  }
   if (raw.includes('auth/network-request-failed') || raw.includes('client is offline')) {
     return 'ไม่สามารถเชื่อมต่อเครือข่ายได้ กรุณาตรวจสอบอินเทอร์เน็ต';
   }
